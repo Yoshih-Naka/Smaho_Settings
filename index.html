@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スマホ操作・設定ナビ（行き先ガイド）</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #4b5563;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-bg: #eff6ff;
+    --line-green: #06c755;
+    --other-accent: #7c3aed;
+    --path-bg: #fff7ed;
+    --path-border: #fdba74;
+    --path-text: #9a3412;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 1.18rem;
+    margin: 0;
+  }
+  .os-badge {
+    font-size: 0.82rem;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #22c55e;
+    white-space: nowrap;
+  }
+  .os-badge.warn {
+    background: #fef9c3;
+    color: #854d0e;
+    border-color: #eab308;
+  }
+  .os-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .os-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .os-btn.active {
+    background: #1e293b;
+    color: #fff;
+    border-color: #1e293b;
+  }
+  /* メインタブ（3種類維持） */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    padding: 6px 0;
+    z-index: 10;
+  }
+  .tab-btn {
+    padding: 10px 4px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: center;
+  }
+  .tab-btn[data-tab="basic"].active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .tab-btn[data-tab="line"].active {
+    background: var(--line-green);
+    color: #fff;
+    border-color: var(--line-green);
+  }
+  .tab-btn[data-tab="other"].active {
+    background: var(--other-accent);
+    color: #fff;
+    border-color: var(--other-accent);
+  }
+  .search-wrap {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .search-input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+  }
+  .clear-btn {
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .sub-filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .chip.active {
+    background: var(--primary-bg);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: bold;
+  }
+  .count-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  /* ワンタップ排他アコーディオン */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  details.qa-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+    scroll-margin-top: 56px;
+  }
+  details.qa-item[open] {
+    border: 2px solid var(--primary);
+    box-shadow: 0 4px 12px rgba(37,99,235,0.12);
+  }
+  summary.qa-summary {
+    list-style: none;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 0.96rem;
+    background: #f8fafc;
+  }
+  summary.qa-summary::-webkit-details-marker {
+    display: none;
+  }
+  details.qa-item[open] summary.qa-summary {
+    background: #eff6ff;
+  }
+  .qa-title-wrap {
+    flex: 1;
+  }
+  .qa-no {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: bold;
+    color: #475569;
+    background: #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .qa-goal {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: normal;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .chevron {
+    font-size: 0.85rem;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  details[open] .chevron {
+    transform: rotate(180deg);
+    color: var(--primary);
+  }
+  .qa-body {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+  /* 設定の行き先（パス）強調ボックス */
+  .path-box {
+    background: var(--path-bg);
+    border: 2px solid var(--path-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .path-label {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #ffffff;
+    background: #ea580c;
+    padding: 1px 8px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+  }
+  .path-label.ios { background: #1d4ed8; }
+  .path-label.android { background: #15803d; }
+  .path-route {
+    font-size: 1.02rem;
+    font-weight: bold;
+    color: var(--path-text);
+    line-height: 1.45;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .path-box.ios-box {
+    background: #eff6ff;
+    border-color: #93c5fd;
+  }
+  .path-box.ios-box .path-route {
+    color: #1e3a8a;
+  }
+  .path-box.android-box {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .path-box.android-box .path-route {
+    color: #14532d;
+  }
+  /* 簡潔な操作手順 */
+  .step-block {
+    margin-bottom: 8px;
+  }
+  .step-block:last-child {
+    margin-bottom: 0;
+  }
+  .os-tag {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-bottom: 3px;
+  }
+  .os-tag.common { background: #e0f2fe; color: #0369a1; }
+  .os-tag.ios { background: #dbeafe; color: #1e40af; }
+  .os-tag.android { background: #dcfce7; color: #166534; }
+  .step-text {
+    white-space: pre-line;
+    margin: 0;
+    font-size: 0.93rem;
+  }
+  .user-tip {
+    margin-top: 8px;
+    padding: 7px 10px;
+    background: #f8fafc;
+    border-left: 3px solid #94a3b8;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+  .empty-msg {
+    text-align: center;
+    padding: 24px 12px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <h1>スマホ設定・行き先ナビ</h1>
+    <div id="osBadge" class="os-badge">判定中...</div>
+  </div>
+
+  <div class="os-switch">
+    <span>機種表示：</span>
+    <button type="button" class="os-btn" id="btnOsAuto" onclick="setOsFilter('auto')">自動判定</button>
+    <button type="button" class="os-btn" id="btnOsIos" onclick="setOsFilter('ios')">iPhone</button>
+    <button type="button" class="os-btn" id="btnOsAndroid" onclick="setOsFilter('android')">Android</button>
+    <button type="button" class="os-btn" id="btnOsBoth" onclick="setOsFilter('both')">両方</button>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="basic" onclick="setTab('basic')">基本操作・設定</button>
+    <button type="button" class="tab-btn" data-tab="line" onclick="setTab('line')">LINEの使い方</button>
+    <button type="button" class="tab-btn" data-tab="other" onclick="setTab('other')">その他・便利機能</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="search" id="searchInput" class="search-input" placeholder="キーワード検索（例：文字、着信音、通知、写真…）" oninput="render()">
+    <button type="button" class="clear-btn" onclick="clearSearch()">クリア</button>
+  </div>
+
+  <div id="subFilters" class="sub-filters"></div>
+
+  <div class="count-row">
+    <span id="itemCount">0件表示</span>
+    <span>タップで1件ずつ開閉</span>
+  </div>
+
+  <div id="itemList" class="item-list"></div>
+</div>
+
+<script>
+const QA_DATA = [
+  // ===== 基本操作・設定（No.1〜41） =====
+  {
+    no: 1, tab: "basic", group: "画面・文字",
+    q: "文字が小さくて読めない",
+    goal: "文字の大きさ・太さを変更",
+    pathIos: "設定 ＞ 画面表示と明るさ ＞ 文字を太くする / テキストサイズを変更",
+    pathAndroid: "設定 ＞ ディスプレイ ＞ 表示サイズとテキスト ＞ テキストを太字にする / フォントサイズ",
+    ios: "①「文字を太くする」をオン
+②「テキストサイズを変更」で下のスライダーを右へ動かす",
+    android: "①「テキストを太字にする」をオン
+②「フォントサイズ」のスライダーを右へ動かす"
+  },
+  {
+    no: 2, tab: "basic", group: "文字入力",
+    q: "「あいう」が「あああ」になる",
+    goal: "文字入力（トグル・フリック）のコツ",
+    pathCommon: "文字入力画面（キーボード表示中）",
+    common: "・同じキーを押す場合：強く押さず軽くタップ／間隔を空けすぎない
+・フリック入力：「あ」に触れたまま指を離さず左へすべらせると「い」
+・キーに触れたまま少し待つと上下左右に文字候補が出る"
+  },
+  {
+    no: 3, tab: "basic", group: "文字入力",
+    q: "キーボード入力が苦手",
+    goal: "音声入力を使う",
+    pathCommon: "文字入力画面 ＞ キーボード上の「マイクアイコン」",
+    ios: "①「マイク」をタップ
+②スマホに向かってゆっくり話す（間が空くと自動終了）",
+    android: "①「マイク」をタップ
+②スマホに向かってゆっくり話す（再度「マイク」で終了）"
+  },
+  {
+    no: 4, tab: "basic", group: "文字入力",
+    q: "ローマ字になって日本語が打てない",
+    goal: "日本語キーボードに戻す",
+    pathIos: "キーボード左下「地球儀マーク」タップ（または長押し ＞ 日本語かな）",
+    pathAndroid: "キーボード下部「あa1」または「地球儀マーク」タップ",
+    ios: "左下の地球儀マークを数回タップして日本語表示に戻す",
+    android: "下部の「あa1」や地球儀マークをタップして切り替える"
+  },
+  {
+    no: 5, tab: "basic", group: "文字入力",
+    q: "長い文章を写すのが大変",
+    goal: "コピー＆ペースト（貼り付け）",
+    pathCommon: "コピーしたい文字を長押し ＞ 範囲調整 ＞「コピー」＞ 貼り付け先を長押し ＞「ペースト（貼り付け）」",
+    common: "①文字に触れたまま少し待ち、丸印で範囲を合わせる
+②「コピー」をタップ
+③貼り付けたい場所を少し長押しして「ペースト（貼り付け）」"
+  },
+  {
+    no: 6, tab: "basic", group: "カメラ・写真",
+    q: "夜に撮ると暗くてはっきり写らない",
+    goal: "カメラのフラッシュ設定",
+    pathIos: "カメラアプリ ＞ 画面の「稲妻アイコン」を長押し ＞ 自動 / オン / オフ",
+    pathAndroid: "カメラアプリ ＞ 設定アイコン ＞ 光量の調整（フラッシュ / 夜景モード）",
+    ios: "稲妻マークを長押しして「オン」または「自動」を選ぶ",
+    android: "カメラの設定から「フラッシュ」または「夜景モード」を選ぶ",
+    tip: "撮影後すぐ動かさず少し待つとブレにくくなります。"
+  },
+  {
+    no: 7, tab: "basic", group: "カメラ・写真",
+    q: "写真を撮りたいのに動画になる",
+    goal: "写真と動画の撮り分け",
+    pathCommon: "カメラアプリ ＞ 白い「シャッターボタン」を軽く1回タップ",
+    common: "シャッターボタンを押し続けると動画になります。写真は軽くポンッと一瞬触れるだけで撮れます。"
+  },
+  {
+    no: 8, tab: "basic", group: "カメラ・写真",
+    q: "間違えて撮った写真を消したい",
+    goal: "写真の削除・完全削除",
+    pathIos: "写真アプリ ＞ ゴミ箱 ＞「写真を削除」（完全削除：最近削除した項目 ＞ 削除）",
+    pathAndroid: "フォトアプリ ＞ ゴミ箱 ＞「ゴミ箱に移動」（完全削除：コレクション ＞ ゴミ箱 ＞ 削除）",
+    ios: "不要な写真を開き「ゴミ箱」＞「写真を削除」",
+    android: "不要な写真を開き「ゴミ箱」＞「ゴミ箱に移動」"
+  },
+  {
+    no: 9, tab: "basic", group: "電話・音",
+    q: "電話の着信音を変えたい",
+    goal: "着信音の変更",
+    pathIos: "設定 ＞ サウンドと触覚 ＞ 着信音",
+    pathAndroid: "設定 ＞ 音とバイブレーション ＞ 着信音",
+    ios: "一覧から好みの着信音を選んでチェックを入れる",
+    android: "好みの着信音を選び「保存」をタップ"
+  },
+  {
+    no: 10, tab: "basic", group: "電話・音",
+    q: "電話での保留方法がわからない",
+    goal: "通話中の保留・消音",
+    pathIos: "通話中画面 ＞「マイク（消音）アイコン」を長押し",
+    pathAndroid: "通話中画面 ＞「その他」＞「保留」",
+    ios: "マイク（消音）を長押しで保留／解除は同じアイコンをタップ",
+    android: "「その他」＞「保留」をタップ／解除は同じアイコンをタップ"
+  },
+  {
+    no: 11, tab: "basic", group: "電話・音",
+    q: "電話も留守番電話も繋がらない",
+    goal: "ショートメッセージ（SMS）で送る",
+    pathIos: "メッセージアプリ ＞ 右上「作成アイコン」＞ 電話番号入力",
+    pathAndroid: "＋メッセージ（またはメッセージ）アプリ ＞「＋」＞ 電話番号入力",
+    common: "相手の電話番号を宛先に入れて短い文章を送信する（留守電未契約の相手にも届きます）。"
+  },
+  {
+    no: 12, tab: "basic", group: "電話・音",
+    q: "着信時に誰からか分かるようにしたい",
+    goal: "連絡先（電話帳）の登録",
+    pathIos: "連絡先アプリ ＞ 右上「＋」＞ 名前・電話番号 ＞「完了」",
+    pathAndroid: "電話アプリ ＞「連絡先」タブ ＞「＋」＞ 名前・電話番号 ＞「保存」",
+    common: "名前と電話番号を入力して保存する。"
+  },
+  {
+    no: 13, tab: "basic", group: "画面・文字",
+    q: "スマホで目覚ましを使いたい",
+    goal: "アラームの設定",
+    pathIos: "時計アプリ ＞ 下部「アラーム」＞ 右上「＋」＞ 時刻設定 ＞「保存」",
+    pathAndroid: "時計（アラーム）アプリ ＞「アラーム」＞「＋」＞ 時刻設定 ＞「保存（OK）」",
+    common: "時刻と繰り返し曜日を設定して保存する。"
+  },
+  {
+    no: 14, tab: "basic", group: "画面・文字",
+    q: "画面が「くるくる」回ってしまう",
+    goal: "画面の向きを固定する",
+    pathIos: "コントロールセンター（右上から下へなぞる）＞「画面の向きロック（鍵矢印）」をオン",
+    pathAndroid: "クイック設定パネル（上から下へなぞる）＞「画面の自動回転」をオフ（または設定 ＞ ディスプレイ）",
+    tip: "ロック中でもYouTube等は全画面ボタンで横向きにできます。"
+  },
+  {
+    no: 15, tab: "basic", group: "画面・文字",
+    q: "充電中に別の時計画面が出る（iPhone）",
+    goal: "スタンバイ機能のオン・オフ",
+    pathIos: "設定 ＞ スタンバイ ＞「スタンバイ」スイッチをオフ（またはオン）",
+    ios: "充電中に横向きにすると時計等が表示される機能です。スイッチで切り替えられます。"
+  },
+  {
+    no: 16, tab: "basic", group: "ホーム画面",
+    q: "ホーム画面に天気予報を置きたい",
+    goal: "天気ウィジェットの配置",
+    pathIos: "ホーム画面の空き場所を長押し ＞ 左上「編集」＞「ウィジェットを追加」＞「天気」",
+    pathAndroid: "ホーム画面の空き場所を長押し ＞「ウィジェット」＞「天気」を長押しして配置",
+    ios: "サイズを選んで「ウィジェットを追加」＞ 右上「完了」",
+    android: "天気ウィジェットを長押ししたまま好きな位置へ動かして指を離す"
+  },
+  {
+    no: 17, tab: "basic", group: "通信・接続",
+    q: "外出先でフリーWi-Fiに勝手に繋がる",
+    goal: "Wi-Fiのオン・オフ切替",
+    pathIos: "コントロールセンター ＞「Wi-Fiアイコン」をタップ（または設定 ＞ Wi-Fi）",
+    pathAndroid: "クイック設定パネル ＞「Wi-Fiアイコン」をタップ（または設定 ＞ ネットワークとインターネット ＞ Wi-Fi）",
+    common: "外出時に不安定なときはWi-Fiをオフにし、帰宅後にオンに戻す。"
+  },
+  {
+    no: 18, tab: "basic", group: "電話・音",
+    q: "マナーモードのやり方が分からない",
+    goal: "マナーモード（消音・バイブ）切替",
+    pathIos: "本体左側面の「着信/消音スイッチ」を背面側へ（アクションボタン機種は長押し）",
+    pathAndroid: "本体の「音量ボタン」を押す ＞ 音量バー上のアイコンで「サイレント / バイブ / サウンド」切替",
+    ios: "スイッチがオレンジ色になるとマナーモードオン（コントロールセンターからも切替可）。",
+    android: "画面上部から下へなぞったパネルの「鈴マーク」からも切り替えられます。"
+  },
+  {
+    no: 19, tab: "basic", group: "通信・接続",
+    q: "動画の音がリビングのスピーカーから出る",
+    goal: "Bluetoothのオフ・機器解除",
+    pathIos: "コントロールセンター ＞「Bluetoothアイコン」をタップ（解除：設定 ＞ Bluetooth ＞ 機器横の「i」）",
+    pathAndroid: "クイック設定パネル ＞「Bluetoothアイコン」をタップ（解除：設定 ＞ 接続済みのデバイス）",
+    common: "Bluetoothをオフにするか、今後使わないスピーカーの登録を解除する。"
+  },
+  {
+    no: 20, tab: "basic", group: "画面・文字",
+    q: "本体背面のライトの消し方が分からない",
+    goal: "懐中電灯（ライト）のオン・オフ",
+    pathIos: "コントロールセンター ＞「懐中電灯アイコン」をタップ（ロック画面左下の長押しでも可）",
+    pathAndroid: "クイック設定パネル ＞「懐中電灯（ライト）アイコン」をタップ",
+    common: "懐中電灯アイコンを1回タップして消灯する。"
+  },
+  {
+    no: 21, tab: "basic", group: "通信・接続",
+    q: "AirDropでの画像の受け取り方",
+    goal: "AirDrop受信設定（iPhone）",
+    pathIos: "コントロールセンター ＞「AirDrop」＞「すべての人（10分間のみ）」",
+    ios: "①「すべての人（10分間のみ）」を選択
+②届いたら画面の「受け入れる」をタップ（未登録相手は6桁数字を送信側が入力）",
+    tip: "10分経つと自動でオフに戻ります。"
+  },
+  {
+    no: 22, tab: "basic", group: "画面・文字",
+    q: "ポケットの中で勝手に電話をかけてしまう",
+    goal: "スリープ習慣と自動ロック時間短縮",
+    pathIos: "設定 ＞ 画面表示と明るさ ＞ 自動ロック ＞「30秒」または「1分」",
+    pathAndroid: "設定 ＞ ディスプレイ ＞ 画面消灯（スリープ）＞「30秒」または「1分」",
+    common: "しまう前に本体横の電源（サイド）ボタンを1回押して画面を暗くする。"
+  },
+  {
+    no: 23, tab: "basic", group: "画面・文字",
+    q: "画面がすぐに暗くなってしまう",
+    goal: "自動ロック・画面消灯時間を長くする",
+    pathIos: "設定 ＞ 画面表示と明るさ ＞ 自動ロック ＞「3分」または「5分」",
+    pathAndroid: "設定 ＞ ディスプレイ ＞ 画面消灯（スリープ）＞「2分」または「5分」",
+    common: "好みの長さに変更する（節電機能のため故障ではありません）。"
+  },
+  {
+    no: 24, tab: "basic", group: "通信・接続",
+    q: "映画館等で通知や通信を一時的に止めたい",
+    goal: "電源オフ・機内モード切替",
+    pathIos: "機内モード：コントロールセンター ＞「飛行機アイコン」（電源オフ：サイドボタン＋音量ボタン同時長押し）",
+    pathAndroid: "機内モード：クイック設定パネル ＞「飛行機アイコン」（電源オフ：電源ボタン長押し）",
+    common: "機内モードを使う場合は、終了後に再度「飛行機アイコン」を押して解除する。"
+  },
+  {
+    no: 25, tab: "basic", group: "画面・文字",
+    q: "屋外だと画面が暗くて見えにくい",
+    goal: "画面の明るさ自動調整",
+    pathIos: "設定 ＞ アクセシビリティ ＞ 画面表示とテキストサイズ ＞「明るさの自動調節」をオン",
+    pathAndroid: "設定 ＞ ディスプレイ ＞「明るさの自動調整」をオン",
+    common: "スイッチをオンにすると周囲の明るさに合わせて自動調整されます。"
+  },
+  {
+    no: 26, tab: "basic", group: "画面・文字",
+    q: "アイコン右上の赤い数字（通知バッジ）を消したい",
+    goal: "アプリ内確認と通知バッジ設定",
+    pathIos: "設定 ＞ 通知 ＞ 対象アプリ ＞「バッジ」または「通知を許可」をオフ",
+    pathAndroid: "設定 ＞ 通知 ＞ 対象アプリ ＞「通知ドット」または「通知を許可」をオフ",
+    common: "まず該当アプリを開いて未読のお知らせを確認し、不要な通知は設定でオフにする。"
+  },
+  {
+    no: 27, tab: "basic", group: "アプリ管理",
+    q: "インターネットの検索履歴を消したい",
+    goal: "ブラウザの履歴削除",
+    pathIos: "設定 ＞ アプリ ＞ Safari ＞ 履歴とWebサイトデータを消去",
+    pathAndroid: "Googleアプリ ＞ 右上プロフィールアイコン ＞ 検索履歴 ＞「削除」",
+    common: "消したい期間を選んで削除を実行する。"
+  },
+  {
+    no: 28, tab: "basic", group: "画面・文字",
+    q: "見ている画面をそのまま保存したい",
+    goal: "スクリーンショット（画面撮影）",
+    pathIos: "「サイドボタン」＋「音量を上げるボタン」同時押し（仮想ボタン：設定 ＞ アクセシビリティ ＞ タッチ ＞ AssistiveTouch）",
+    pathAndroid: "「電源ボタン」＋「音量を下げるボタン」同時押し（または電源ボタン長押し ＞ スクリーンショット）",
+    common: "撮影した画面は「写真（フォト）」アプリに保存されます。"
+  },
+  {
+    no: 29, tab: "basic", group: "通信・接続",
+    q: "写真やWebサイトを離れた人に送りたい",
+    goal: "「共有」アイコンから送信",
+    pathCommon: "対象画面の「共有アイコン（箱から上矢印 / 3点マーク）」＞ 送るアプリ（LINE等）＞ 相手を選択",
+    common: "共有アイコンをタップすると、LINEやメールなど送る手段の一覧が開きます。"
+  },
+  {
+    no: 30, tab: "basic", group: "画面・文字",
+    q: "「スワイプ」とは何ですか？",
+    goal: "スワイプの意味とコツ",
+    pathCommon: "画面に指を触れたままスーッとなぞる操作",
+    common: "画面の端から軽く埃を払うように指の腹でなぞると反応しやすくなります。"
+  },
+  {
+    no: 31, tab: "basic", group: "アプリ管理",
+    q: "アプリが固まって反応しない",
+    goal: "アプリを終了して開き直す",
+    pathIos: "画面下から上へなぞって真ん中で止める（ホームボタン機種は2回押し）＞ アプリを上へ払う",
+    pathAndroid: "画面下から上へなぞって真ん中で止める（履歴ボタン機種は履歴ボタン）＞ アプリを上へ払う",
+    common: "使用履歴の一覧から固まったアプリの画面を上へなぞって終了させ、再度開く。"
+  },
+  {
+    no: 32, tab: "basic", group: "ホーム画面",
+    q: "最初の画面（ホーム画面）に戻したい",
+    goal: "ホーム画面の表示",
+    pathIos: "画面一番下から上へスーッとなぞる（ホームボタン機種はホームボタン1回押し）",
+    pathAndroid: "画面一番下から上へスーッとなぞる（下部ボタン機種は真ん中のホームボタン1回押し）",
+    common: "操作に迷ったらこの操作で最初の画面に戻れます。"
+  },
+  {
+    no: 33, tab: "basic", group: "画面・文字",
+    q: "画面が大きく拡大されたまま戻らない",
+    goal: "画面ズーム（拡大）の解除",
+    pathIos: "指3本で画面を2回連続タップ（機能オフ：設定 ＞ アクセシビリティ ＞ ズーム）",
+    pathAndroid: "画面右端の「拡大アイコン」をタップ（機能オフ：設定 ＞ ユーザー補助 ＞ 拡大）",
+    common: "まず現在の拡大表示を戻し、不要であれば設定からズーム機能自体をオフにする。"
+  },
+  {
+    no: 34, tab: "basic", group: "ホーム画面",
+    q: "待ち受け画面（壁紙）を好きな写真にしたい",
+    goal: "壁紙の変更",
+    pathIos: "設定 ＞ 壁紙 ＞ ＋新しい壁紙を追加 ＞ 写真",
+    pathAndroid: "設定 ＞ 壁紙とスタイル ＞ その他の壁紙 ＞ マイフォト",
+    common: "好きな写真を選んで位置を合わせ、「追加（壁紙を設定）」をタップする。"
+  },
+  {
+    no: 35, tab: "basic", group: "アプリ管理",
+    q: "バッテリーの減りが早くなった気がする",
+    goal: "バッテリー状態と消費アプリ確認",
+    pathIos: "設定 ＞ バッテリー ＞ バッテリーの状態と充電 / アプリ別使用量",
+    pathAndroid: "設定 ＞ バッテリー ＞ バッテリー使用量",
+    common: "電池の最大容量や、バックグラウンドで電池を多く使っているアプリを確認する。"
+  },
+  {
+    no: 36, tab: "basic", group: "カメラ・写真",
+    q: "飲食店でQRコードを読み取って注文したい",
+    goal: "QRコードの読み込み",
+    pathCommon: "カメラアプリを起動 ＞ QRコードを枠内に映す ＞ 画面に出たリンク（URL）をタップ",
+    common: "カメラをかざして画面に表示された黄色い枠やURLをタップすると注文画面が開きます。",
+    tip: "Androidの標準カメラで読めない場合は「Google」アプリのカメラマーク（Googleレンズ）を使います。"
+  },
+  {
+    no: 37, tab: "basic", group: "アプリ管理",
+    q: "入れていたはずのアプリが見当たらない",
+    goal: "アプリ検索で見つける",
+    pathIos: "ホーム画面の真ん中を上から下へ少しなぞる ＞ 上部の「検索」にアプリ名入力",
+    pathAndroid: "ホーム画面を下から上へなぞる（アプリ一覧）＞ 上部の「アプリを検索」に入力",
+    common: "検索結果から起動でき、長押しするとホーム画面へ戻すこともできます。"
+  },
+  {
+    no: 38, tab: "basic", group: "アプリ管理",
+    q: "新しいアプリを入れたい",
+    goal: "アプリのインストール",
+    pathIos: "App Store ＞ 右下「検索」＞ アプリ名入力 ＞「入手」",
+    pathAndroid: "Google Play ストア ＞ 上部検索欄 ＞ アプリ名入力 ＞「インストール」",
+    common: "無料・有料を確認してから「入手（インストール）」をタップする。"
+  },
+  {
+    no: 39, tab: "basic", group: "アプリ管理",
+    q: "以前使っていたアプリをもう一度入れ直したい",
+    goal: "アプリの再インストール",
+    pathIos: "App Store ＞ アプリ名検索 ＞「入手」または「雲マーク」",
+    pathAndroid: "Google Play ストア ＞ アプリ名検索 ＞「インストール」",
+    common: "再度インストール後、必要に応じて元のアカウント情報でログインする。"
+  },
+  {
+    no: 40, tab: "basic", group: "アプリ管理",
+    q: "使わないアプリを消して整理したい",
+    goal: "アプリの削除（アンインストール）",
+    pathIos: "ホーム画面でアプリを長押し ＞「アプリを削除」＞ 再度「アプリを削除」",
+    pathAndroid: "ホーム画面でアプリを長押し ＞ 画面上部の「アンインストール」へ移動して離す ＞「OK」",
+    common: "不要なアプリを削除する（電話やカメラ等の標準アプリは消せません）。"
+  },
+  {
+    no: 41, tab: "basic", group: "ホーム画面",
+    q: "アプリを消さずにホーム画面をまとめたい",
+    goal: "フォルダ作成・解除",
+    pathIos: "アプリを長押し ＞「ホーム画面を編集」＞ 別のアプリの上に重ねる ＞ 右上「完了」",
+    pathAndroid: "アプリを長押し ＞ そのまま別のアプリの上に重ねて離す",
+    common: "アプリ同士を重ねるとフォルダができます。外すときはフォルダを開いて外へ引っ張り出します。"
+  },
+
+  // ===== LINEの使い方（No.42〜52） =====
+  {
+    no: 42, tab: "line", group: "トーク操作",
+    q: "誤字のまま送ったメッセージを取り消したい",
+    goal: "送信取消（送信後1時間以内）",
+    pathCommon: "LINEトーク画面 ＞ 自分の送信吹き出しを長押し ＞「送信取消」＞「送信取消」",
+    common: "1時間以内であれば相手の画面からも消せます（「削除」は自分の画面だけ消える機能）。"
+  },
+  {
+    no: 43, tab: "line", group: "通話",
+    q: "LINE電話（音声通話）のかけ方",
+    goal: "LINE音声通話",
+    pathCommon: "LINEトーク画面 ＞ 右上「電話アイコン」＞「音声通話」",
+    common: "相手とのトーク画面を開き、右上の受話器マークから「音声通話」をタップする。"
+  },
+  {
+    no: 44, tab: "line", group: "通話",
+    q: "顔を見ながら話すビデオ通話のやり方",
+    goal: "LINEビデオ通話",
+    pathCommon: "LINEトーク画面 ＞ 右上「電話アイコン」＞「ビデオ通話」",
+    common: "通話中の矢印マークで内カメラ（自分の顔）と外カメラ（景色）を切り替えられます。"
+  },
+  {
+    no: 45, tab: "line", group: "通話",
+    q: "通話中にこちらの声を一時的に消したい",
+    goal: "通話中の消音（ミュート）",
+    pathCommon: "LINE通話中画面 ＞「マイクアイコン」をタップ（斜線が入れば消音）",
+    common: "自分の声は相手に聞こえなくなります（相手の声は聞こえます）。再度タップで解除。"
+  },
+  {
+    no: 46, tab: "line", group: "写真・アルバム",
+    q: "LINEで写真が送れない・許可を求められる",
+    goal: "LINEの写真アクセス許可設定",
+    pathIos: "設定 ＞ アプリ ＞ LINE ＞ 写真 ＞「フルアクセス」",
+    pathAndroid: "設定 ＞ アプリ ＞ LINE ＞ 権限 ＞ 写真と動画 ＞「常にすべて許可」",
+    common: "スマホ本体の設定からLINEに写真へのアクセスを許可する。"
+  },
+  {
+    no: 47, tab: "line", group: "写真・アルバム",
+    q: "写真を一度にたくさん送って残したい",
+    goal: "LINEアルバムの作成",
+    pathCommon: "LINEトーク画面 ＞ 右上「≡」＞「アルバム」＞ 右下「＋」＞ 写真選択 ＞「次へ」＞「作成」",
+    common: "アルバムに保存した写真は保存期限がなく、いつでも見返せます。"
+  },
+  {
+    no: 48, tab: "line", group: "写真・アルバム",
+    q: "送られてきた写真をスマホに保存したい",
+    goal: "画像のダウンロード保存",
+    pathCommon: "LINEトーク画面で写真をタップ ＞ 右下「ダウンロードアイコン（下向き矢印）」",
+    common: "保存するとスマホ本体の「写真（フォト）」アプリに入り、保存期限が過ぎても見られます。"
+  },
+  {
+    no: 49, tab: "line", group: "友だち・通知",
+    q: "新しい相手とLINEで友だちになりたい",
+    goal: "友だち追加（QRコード / 招待）",
+    pathCommon: "LINE「ホーム」＞ 右上「人型＋アイコン」＞「QRコード」（または「＋（招待）」）",
+    common: "対面なら「QRコード」で読み取り／マイQRコード提示、遠方なら「招待」からSMSやメールで送る。"
+  },
+  {
+    no: 50, tab: "line", group: "トーク操作",
+    q: "大事な人からの未読メッセージを見逃してしまう",
+    goal: "未読メッセージを一番上に並べ替える",
+    pathCommon: "LINE「トーク」一覧画面 ＞ 左上「トーク▼」＞「未読メッセージ」",
+    common: "未読のトークが上部に集まります。同じ操作でいつでも元の順に戻せます。"
+  },
+  {
+    no: 51, tab: "line", group: "友だち・通知",
+    q: "公式LINEなど特定の通知音がうるさい",
+    goal: "トークルームごとの通知オフ",
+    pathCommon: "該当のLINEトーク画面 ＞ 右上「≡」＞「通知オフ（スピーカー斜線）」",
+    common: "通知音だけを止められます（メッセージ自体は届きます）。"
+  },
+  {
+    no: 52, tab: "line", group: "友だち・通知",
+    q: "離れて暮らす家族との安否確認をしたい",
+    goal: "LINE見守りサービスの利用",
+    pathCommon: "見守りサービス公式アカウントを友だち追加 ＞ 連絡先登録 ＞ 定期通知に「OK」返信",
+    common: "一定時間返信がないと登録した家族へ通知が届きます（基本の1対1見守りは無料）。"
+  },
+
+  // ===== その他・便利機能（No.53〜69） =====
+  {
+    no: 53, tab: "other", group: "SNS・動画",
+    q: "Instagramで家族の写真を見たい",
+    goal: "フォロー・フォローリクエスト",
+    pathCommon: "Instagram ＞ 下部「虫眼鏡（検索）」＞ アカウント名検索 ＞「フォローする」",
+    common: "鍵付き（非公開）アカウントの場合は「リクエスト済み」となり、家族の承認後に見られます。"
+  },
+  {
+    no: 54, tab: "other", group: "安全・相談先",
+    q: "困ったとき普段どこに聞いたらいいか分からない",
+    goal: "相談窓口の案内",
+    pathCommon: "ご契約中の携帯電話会社の電話窓口・ショップ / 自治体のスマホ相談会",
+    common: "契約先の携帯ショップや地域のスマホ相談窓口を活用できます。"
+  },
+  {
+    no: 55, tab: "other", group: "安全・相談先",
+    q: "知らない相手から不審なメール・SMSが届いた",
+    goal: "不審メールの削除・リンクを開かない",
+    pathCommon: "メール・メッセージアプリ ＞ 開かずに削除（開いてもURLリンクは押さない）",
+    common: "「当選」「未納」などの文面は詐欺の可能性が高いため、返信や電話をせず削除する。"
+  },
+  {
+    no: 56, tab: "other", group: "健康・生活",
+    q: "歩数計アプリを入れたのに歩数がカウントされない",
+    goal: "ヘルスケア / ヘルスコネクト連携",
+    pathIos: "入れた歩数計アプリ内の設定 ＞「ヘルスケア」との連携を許可",
+    pathAndroid: "入れた歩数計アプリ内の設定 ＞「ヘルスコネクト（またはGoogle Fit）」との連携を許可",
+    common: "歩数データとの連携を許可し、スマホを持って少し歩いてみる。"
+  },
+  {
+    no: 57, tab: "other", group: "健康・生活",
+    q: "スマートウォッチのデータがスマホに反映されない",
+    goal: "専用アプリでの同期",
+    pathCommon: "スマートウォッチ専用アプリ ＞「デバイス」＞「同期」",
+    common: "専用アプリを開いて手動で「同期」を実行し、自動同期の設定も確認する。"
+  },
+  {
+    no: 58, tab: "other", group: "容量・不具合",
+    q: "「ストレージの空き容量がありません」と出る",
+    goal: "不要データ削除＋ゴミ箱を空にする",
+    pathIos: "写真アプリ ＞「最近削除した項目」＞「削除」（＋不要アプリ削除）",
+    pathAndroid: "フォトアプリ ＞「コレクション」＞「ゴミ箱」＞「完全に削除」（＋不要アプリ削除）",
+    common: "写真を消しただけではゴミ箱に残るため、「最近削除した項目（ゴミ箱）」からも完全に削除する。"
+  },
+  {
+    no: 59, tab: "other", group: "容量・不具合",
+    q: "繰り返し同じ警告や広告が出て正常に動かない",
+    goal: "携帯電話会社ショップ・窓口へ相談",
+    pathCommon: "警告画面のボタンは押さず、契約中の携帯電話会社ショップへ相談",
+    common: "「ウイルス除去」「修理」などのボタンは押さず、携帯電話会社の窓口へ相談する。"
+  },
+  {
+    no: 60, tab: "other", group: "健康・生活",
+    q: "カレンダーアプリで予定を管理したい",
+    goal: "Googleカレンダーの基本操作",
+    pathCommon: "Googleカレンダー ＞ 日付タップ（または「＋」）＞ タイトル・日時 ＞「保存」",
+    common: "変更は予定を開いて右上の「鉛筆アイコン」、削除は右上の「…」＞「削除」。"
+  },
+  {
+    no: 61, tab: "other", group: "SNS・動画",
+    q: "YouTubeの広告は全部見ないといけない？",
+    goal: "広告のスキップ方法",
+    pathCommon: "YouTube再生画面 ＞ 数秒後に右下へ出る「スキップ」をタップ",
+    common: "「スキップ」表示が出たらタップして本編へ進めます（スキップ不可の広告もあります）。"
+  },
+  {
+    no: 62, tab: "other", group: "安全・相談先",
+    q: "PayPay等で「端末の認証を設定してください」と出る",
+    goal: "スマホ本体の画面ロック設定",
+    pathIos: "設定 ＞ Face ID（またはTouch ID）とパスコード ＞「パスコードをオンにする」",
+    pathAndroid: "設定 ＞ セキュリティとプライバシー ＞ デバイスのロック解除 ＞「画面ロック」",
+    common: "パスコードやPIN（数字）など画面ロックを設定すると利用できるようになります。"
+  },
+  {
+    no: 63, tab: "other", group: "手続き・登録",
+    q: "ハガキで届いた電気・ガスの手続きをしたい",
+    goal: "QRコード読取・ID入力で登録",
+    pathCommon: "カメラでハガキのQRコード読取 ＞ ハガキ記載のID・初期パスワード入力",
+    common: "案内画面に沿ってメールアドレス等の必要事項を入力する。"
+  },
+  {
+    no: 64, tab: "other", group: "手続き・登録",
+    q: "新しいWebサービスやアプリの会員登録方法",
+    goal: "アカウント登録とID・パスワード管理",
+    pathCommon: "登録画面 ＞ メールアドレスやGoogleアカウント等で登録 ＞ ID・パスワードを控えに保管",
+    common: "決めたIDとパスワードは忘れないよう大切なメモに控えて保管する。"
+  },
+  {
+    no: 65, tab: "other", group: "その他便利",
+    q: "特定のアプリだけ表示言語を変えたい",
+    goal: "アプリ内の言語設定",
+    pathCommon: "対象アプリを起動 ＞ アプリ内の「設定（歯車）」＞「言語（Language）」",
+    common: "アプリごとに設定項目が異なります（非対応のアプリもあります）。"
+  },
+  {
+    no: 66, tab: "other", group: "お出かけ・交通",
+    q: "地図アプリの見方・目的地の探し方",
+    goal: "Googleマップの基本（現在地・検索・経路）",
+    pathCommon: "Googleマップ ＞ 上部「ここで検索」＞ 目的地入力 ＞「経路」＞ 移動手段選択 ＞「開始」",
+    common: "地図上の「青い丸」が現在地。移動手段を選んで「開始」を押すと案内が始まります。"
+  },
+  {
+    no: 67, tab: "other", group: "お出かけ・交通",
+    q: "スマホで改札をピッと通りたい",
+    goal: "交通系ICカード（Suica / PASMO）アプリ",
+    pathIos: "App Store（またはウォレットアプリ）＞「Suica」または「PASMO」＞ 案内に沿って発行・取込",
+    pathAndroid: "Google Play ＞「モバイルSuica」または「モバイルPASMO」＞ 案内に沿って登録",
+    common: "コンビニでの現金チャージやクレカ登録が選べます。不安な場合は駅窓口でのカード発行も安心です。"
+  },
+  {
+    no: 68, tab: "other", group: "お出かけ・交通",
+    q: "スマホでタクシーを呼びたい",
+    goal: "タクシー配車アプリの使い方",
+    pathCommon: "タクシーアプリ（GO等）＞ 初期設定 ＞ 乗車地・行き先を指定して呼ぶ",
+    common: "間違えて呼んだ場合も画面内のキャンセルボタンから取り消せます。"
+  },
+  {
+    no: 69, tab: "other", group: "その他便利",
+    q: "スマホの中の書類や写真を印刷したい",
+    goal: "コンビニ印刷 / パソコン転送印刷",
+    pathCommon: "コンビニ印刷アプリ（ネットワークプリント等）で予約番号発行 ＞ マルチコピー機で印刷",
+    common: "または自分のパソコン宛にメールで添付送信し、自宅プリンターから印刷する。"
+  }
+];
+
+const TAB_GROUPS = {
+  basic: ["すべて", "画面・文字", "文字入力", "カメラ・写真", "電話・音", "ホーム画面", "通信・接続", "アプリ管理"],
+  line: ["すべて", "トーク操作", "通話", "写真・アルバム", "友だち・通知"],
+  other: ["すべて", "安全・相談先", "お出かけ・交通", "健康・生活", "SNS・動画", "手続き・登録", "容量・不具合", "その他便利"]
+};
+
+let currentTab = "basic";
+let currentGroup = "すべて";
+let osFilter = "auto";
+let detectedOs = "both";
+
+function detectDevice() {
+  const ua = navigator.userAgent || "";
+  const isApple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const badge = document.getElementById("osBadge");
+
+  if (isApple) {
+    detectedOs = "ios";
+    badge.textContent = "iPhone / iPad 判定";
+    badge.className = "os-badge";
+  } else if (isAndroid) {
+    detectedOs = "android";
+    badge.textContent = "Android 判定";
+    badge.className = "os-badge";
+  } else {
+    detectedOs = "both";
+    badge.textContent = "PC / 両機種表示";
+    badge.className = "os-badge warn";
+  }
+}
+
+function setOsFilter(val) {
+  osFilter = val;
+  document.getElementById("btnOsAuto").classList.toggle("active", val === "auto");
+  document.getElementById("btnOsIos").classList.toggle("active", val === "ios");
+  document.getElementById("btnOsAndroid").classList.toggle("active", val === "android");
+  document.getElementById("btnOsBoth").classList.toggle("active", val === "both");
+  render();
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  currentGroup = "すべて";
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  renderSubFilters();
+  render();
+}
+
+function setGroup(grp) {
+  currentGroup = grp;
+  renderSubFilters();
+  render();
+}
+
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  render();
+}
+
+function renderSubFilters() {
+  const wrap = document.getElementById("subFilters");
+  const groups = TAB_GROUPS[currentTab] || ["すべて"];
+  wrap.innerHTML = groups.map(g =>
+    `<button type="button" class="chip ${g === currentGroup ? 'active' : ''}" onclick="setGroup('${g}')">${g}</button>`
+  ).join("");
+}
+
+function getEffectiveOs() {
+  return osFilter === "auto" ? detectedOs : osFilter;
+}
+
+function buildPathBoxes(item, effOs) {
+  let html = "";
+  if (item.pathCommon) {
+    html += `
+      <div class="path-box">
+        <span class="path-label">行き先・操作場所</span>
+        <div class="path-route">${item.pathCommon}</div>
+      </div>`;
+  }
+  if (effOs === "ios") {
+    if (item.pathIos) {
+      html += `
+        <div class="path-box ios-box">
+          <span class="path-label ios">iPhone 行き先</span>
+          <div class="path-route">${item.pathIos}</div>
+        </div>`;
+    } else if (!item.pathCommon && item.pathAndroid) {
+      html += `
+        <div class="path-box android-box">
+          <span class="path-label android">参考（Android 行き先）</span>
+          <div class="path-route">${item.pathAndroid}</div>
+        </div>`;
+    }
+  } else if (effOs === "android") {
+    if (item.pathAndroid) {
+      html += `
+        <div class="path-box android-box">
+          <span class="path-label android">Android 行き先</span>
+          <div class="path-route">${item.pathAndroid}</div>
+        </div>`;
+    } else if (!item.pathCommon && item.pathIos) {
+      html += `
+        <div class="path-box ios-box">
+          <span class="path-label ios">iPhone 専用機能</span>
+          <div class="path-route">${item.pathIos}</div>
+        </div>`;
+    }
+  } else {
+    if (item.pathIos) {
+      html += `
+        <div class="path-box ios-box">
+          <span class="path-label ios">iPhone 行き先</span>
+          <div class="path-route">${item.pathIos}</div>
+        </div>`;
+    }
+    if (item.pathAndroid) {
+      html += `
+        <div class="path-box android-box">
+          <span class="path-label android">Android 行き先</span>
+          <div class="path-route">${item.pathAndroid}</div>
+        </div>`;
+    }
+  }
+  return html;
+}
+
+function buildBodyHtml(item, effOs) {
+  let html = buildPathBoxes(item, effOs);
+
+  if (item.common) {
+    html += `<div class="step-block"><span class="os-tag common">手順メモ</span><p class="step-text">${item.common}</p></div>`;
+  }
+  if (effOs === "ios") {
+    if (item.ios) {
+      html += `<div class="step-block"><span class="os-tag ios">iPhone 手順</span><p class="step-text">${item.ios}</p></div>`;
+    } else if (!item.common && item.android) {
+      html += `<div class="step-block"><span class="os-tag android">Android 手順</span><p class="step-text">${item.android}</p></div>`;
+    }
+  } else if (effOs === "android") {
+    if (item.android) {
+      html += `<div class="step-block"><span class="os-tag android">Android 手順</span><p class="step-text">${item.android}</p></div>`;
+    } else if (!item.common && item.ios) {
+      html += `<div class="step-block"><span class="os-tag ios">iPhone 手順</span><p class="step-text">${item.ios}</p></div>`;
+    }
+  } else {
+    if (item.ios) {
+      html += `<div class="step-block"><span class="os-tag ios">iPhone 手順</span><p class="step-text">${item.ios}</p></div>`;
+    }
+    if (item.android) {
+      html += `<div class="step-block"><span class="os-tag android">Android 手順</span><p class="step-text">${item.android}</p></div>`;
+    }
+  }
+  if (item.tip) {
+    html += `<div class="user-tip">💡 ${item.tip}</div>`;
+  }
+  return html;
+}
+
+// ワンタップ排他開閉（1つ開いたら他を自動で閉じる）
+function handleSingleOpen(targetDetail) {
+  if (!targetDetail.open) return;
+  document.querySelectorAll("details.qa-item").forEach(el => {
+    if (el !== targetDetail && el.open) {
+      el.open = false;
+    }
+  });
+  setTimeout(() => {
+    targetDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, 50);
+}
+
+function render() {
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  const effOs = getEffectiveOs();
+  const listEl = document.getElementById("itemList");
+
+  const filtered = QA_DATA.filter(item => {
+    if (!kw) {
+      if (item.tab !== currentTab) return false;
+      if (currentGroup !== "すべて" && item.group !== currentGroup) return false;
+    } else {
+      const hay = [
+        item.q, item.goal, item.group,
+        item.pathCommon || "", item.pathIos || "", item.pathAndroid || "",
+        item.common || "", item.ios || "", item.android || "", item.tip || ""
+      ].join(" ").toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("itemCount").textContent = kw
+    ? `全タブ検索：${filtered.length}件`
+    : `${filtered.length}件表示`;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty-msg">該当する項目が見つかりませんでした。別の言葉で検索してみてください。</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(item => `
+    <details class="qa-item" ontoggle="handleSingleOpen(this)">
+      <summary class="qa-summary">
+        <div class="qa-title-wrap">
+          <span class="qa-no">No.${item.no}</span>${item.q}
+          <span class="qa-goal">${item.goal}</span>
+        </div>
+        <span class="chevron">▼</span>
+      </summary>
+      <div class="qa-body">
+        ${buildBodyHtml(item, effOs)}
+      </div>
+    </details>
+  `).join("");
+}
+
+detectDevice();
+setOsFilter("auto");
+renderSubFilters();
+render();
+</script>
+</body>
+</html>
