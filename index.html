@@ -1,1214 +1,615 @@
 <!DOCTYPE html>
-
 <html lang="ja">
-
 <head>
-
-<meta charset="UTF-8" />
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-<title>スマホ設定・行き先ナビ</title>
-
-<style>
-
-:root {
-
---bg: #f4f6f9;
-
---card: #ffffff;
-
---text: #18202c;
-
---muted: #5c6778;
-
---border: #d8e0ea;
-
---primary: #1d5fd6;
-
---primary-soft: #eaf1ff;
-
---goal-bg: #fff4e5;
-
---goal-border: #f0a84b;
-
---goal-text: #8a3b00;
-
---android-bg: #e9f8ee;
-
---android-text: #156938;
-
---ios-bg: #eef2ff;
-
---ios-text: #2740a8;
-
-}
-
-
-
-* {
-
-box-sizing: border-box;
-
--webkit-tap-highlight-color: transparent;
-
-}
-
-
-
-body {
-
-margin: 0;
-
-padding: 12px;
-
-font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-
-background: var(--bg);
-
-color: var(--text);
-
-line-height: 1.5;
-
-}
-
-
-
-.app {
-
-max-width: 780px;
-
-margin: 0 auto;
-
-}
-
-
-
-.header-card {
-
-background: var(--card);
-
-border: 1px solid var(--border);
-
-border-radius: 14px;
-
-padding: 14px;
-
-margin-bottom: 12px;
-
-box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-
-}
-
-
-
-.title-row {
-
-display: flex;
-
-align-items: center;
-
-justify-content: space-between;
-
-gap: 8px;
-
-margin-bottom: 10px;
-
-}
-
-
-
-h1 {
-
-margin: 0;
-
-font-size: 1.2rem;
-
-font-weight: 800;
-
-}
-
-
-
-.device-badge {
-
-font-size: 0.85rem;
-
-font-weight: 700;
-
-padding: 4px 10px;
-
-border-radius: 999px;
-
-background: var(--primary-soft);
-
-color: var(--primary);
-
-white-space: nowrap;
-
-}
-
-
-
-.device-badge.ios {
-
-background: var(--ios-bg);
-
-color: var(--ios-text);
-
-}
-
-
-
-.device-badge.android {
-
-background: var(--android-bg);
-
-color: var(--android-text);
-
-}
-
-
-
-.os-bar {
-
-display: flex;
-
-flex-wrap: wrap;
-
-align-items: center;
-
-gap: 6px;
-
-margin-bottom: 12px;
-
-}
-
-
-
-.os-label {
-
-font-size: 0.85rem;
-
-font-weight: 700;
-
-color: var(--muted);
-
-margin-right: 2px;
-
-}
-
-
-
-.pill-btn {
-
-border: 1px solid var(--border);
-
-background: #fff;
-
-color: var(--text);
-
-border-radius: 999px;
-
-padding: 6px 13px;
-
-font-size: 0.9rem;
-
-font-weight: 700;
-
-cursor: pointer;
-
-}
-
-
-
-.pill-btn.active {
-
-background: var(--primary);
-
-border-color: var(--primary);
-
-color: #fff;
-
-}
-
-
-
-.tabs {
-
-display: grid;
-
-grid-template-columns: repeat(3, 1fr);
-
-gap: 8px;
-
-margin-bottom: 12px;
-
-}
-
-
-
-.tab-btn {
-
-border: 2px solid var(--border);
-
-background: #fff;
-
-color: var(--text);
-
-border-radius: 12px;
-
-padding: 10px 6px;
-
-font-size: 0.92rem;
-
-font-weight: 800;
-
-cursor: pointer;
-
-text-align: center;
-
-}
-
-
-
-.tab-btn.active {
-
-background: var(--primary);
-
-border-color: var(--primary);
-
-color: #fff;
-
-}
-
-
-
-.quick-section {
-
-border-top: 1px solid var(--border);
-
-padding-top: 10px;
-
-}
-
-
-
-.quick-title {
-
-font-size: 0.82rem;
-
-font-weight: 700;
-
-color: var(--muted);
-
-margin-bottom: 8px;
-
-}
-
-
-
-.quick-btns {
-
-display: flex;
-
-flex-wrap: wrap;
-
-gap: 7px;
-
-}
-
-
-
-.quick-btn {
-
-border: 1px solid #b9cdf2;
-
-background: var(--primary-soft);
-
-color: var(--primary);
-
-border-radius: 10px;
-
-padding: 7px 11px;
-
-font-size: 0.88rem;
-
-font-weight: 700;
-
-cursor: pointer;
-
-}
-
-
-
-.quick-btn:active {
-
-transform: scale(0.98);
-
-}
-
-
-
-.status-bar {
-
-display: flex;
-
-justify-content: space-between;
-
-align-items: center;
-
-font-size: 0.85rem;
-
-font-weight: 700;
-
-color: var(--muted);
-
-margin: 0 2px 10px;
-
-}
-
-
-
-.list-wrap {
-
-display: flex;
-
-flex-direction: column;
-
-gap: 8px;
-
-}
-
-
-
-details.qa-item {
-
-background: var(--card);
-
-border: 1px solid var(--border);
-
-border-radius: 12px;
-
-overflow: hidden;
-
-scroll-margin-top: 12px;
-
-}
-
-
-
-details.qa-item[open] {
-
-border-color: var(--primary);
-
-box-shadow: 0 4px 12px rgba(29, 95, 214, 0.1);
-
-}
-
-
-
-summary.qa-summary {
-
-list-style: none;
-
-display: flex;
-
-align-items: center;
-
-justify-content: space-between;
-
-gap: 10px;
-
-padding: 13px 14px;
-
-cursor: pointer;
-
-font-weight: 800;
-
-font-size: 0.98rem;
-
-}
-
-
-
-summary.qa-summary::-webkit-details-marker {
-
-display: none;
-
-}
-
-
-
-.qa-q {
-
-flex: 1;
-
-}
-
-
-
-.qa-no {
-
-color: var(--primary);
-
-font-size: 0.82rem;
-
-margin-right: 6px;
-
-}
-
-
-
-.chevron {
-
-font-size: 0.85rem;
-
-color: var(--muted);
-
-transition: transform 0.2s;
-
-}
-
-
-
-details.qa-item[open] .chevron {
-
-transform: rotate(180deg);
-
-color: var(--primary);
-
-}
-
-
-
-.qa-body {
-
-padding: 0 14px 14px;
-
-border-top: 1px dashed var(--border);
-
-}
-
-
-
-.path-box {
-
-margin-top: 10px;
-
-padding: 10px 12px;
-
-border-radius: 10px;
-
-background: var(--goal-bg);
-
-border: 1px solid var(--goal-border);
-
-color: var(--goal-text);
-
-font-weight: 800;
-
-font-size: 0.98rem;
-
-}
-
-
-
-.path-label {
-
-display: block;
-
-font-size: 0.78rem;
-
-font-weight: 700;
-
-margin-bottom: 2px;
-
-opacity: 0.85;
-
-}
-
-
-
-.note-text {
-
-margin-top: 8px;
-
-font-size: 0.9rem;
-
-color: var(--text);
-
-}
-
-</style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スマホ設定・行き先ナビ</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3CS9QK7HHZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3CS9QK7HHZ');
+  </script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c6778;
+      --border: #d8e0ea;
+      --primary: #1d5fd6;
+      --primary-soft: #eaf1ff;
+      --goal-bg: #fff4e5;
+      --goal-border: #f0a84b;
+      --goal-text: #8a3b00;
+      --android-bg: #e9f8ee;
+      --android-text: #156938;
+      --ios-bg: #eef2ff;
+      --ios-text: #2740a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .device-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .device-badge.ios {
+      background: var(--ios-bg);
+      color: var(--ios-text);
+    }
+
+    .device-badge.android {
+      background: var(--android-bg);
+      color: var(--android-text);
+    }
+
+    .os-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .os-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .quick-section {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .quick-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .quick-btn {
+      border: 1px solid #b9cdf2;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 2px 10px;
+    }
+
+    .list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    details.qa-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      scroll-margin-top: 12px;
+    }
+
+    details.qa-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29, 95, 214, 0.1);
+    }
+
+    summary.qa-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    summary.qa-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .qa-q {
+      flex: 1;
+    }
+
+    .qa-no {
+      color: var(--primary);
+      font-size: 0.82rem;
+      margin-right: 6px;
+    }
+
+    .chevron {
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    details.qa-item[open] .chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+
+    .qa-body {
+      padding: 0 14px 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .path-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--goal-bg);
+      border: 1px solid var(--goal-border);
+      color: var(--goal-text);
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .path-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+      opacity: 0.85;
+    }
+
+    .note-text {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+  </style>
 </head>
-
 <body>
-
-<div class="app">
-
-<div class="header-card">
-
-<div class="title-row">
-
-<h1>スマホ設定・行き先ナビ</h1>
-
-<span id="deviceBadge" class="device-badge">確認中</span>
-
-</div>
-
-
-
-<div class="os-bar">
-
-<span class="os-label">機種表示：</span>
-
-<button type="button" class="pill-btn active" data-os="auto" onclick="selectOs('auto')">自動判定</button>
-
-<button type="button" class="pill-btn" data-os="ios" onclick="selectOs('ios')">iPhone</button>
-
-<button type="button" class="pill-btn" data-os="android" onclick="selectOs('android')">Android</button>
-
-<button type="button" class="pill-btn" data-os="both" onclick="selectOs('both')">両方</button>
-
-</div>
-
-
-
-<div class="tabs">
-
-<button type="button" class="tab-btn active" data-tab="settings" onclick="selectTab('settings')">基本操作・設定</button>
-
-<button type="button" class="tab-btn" data-tab="line" onclick="selectTab('line')">LINEの使い方</button>
-
-<button type="button" class="tab-btn" data-tab="other" onclick="selectTab('other')">その他・便利機能</button>
-
-</div>
-
-
-
-<div class="quick-section">
-
-<div class="quick-title">よく出る困りごと（タップで該当項目へ）</div>
-
-<div class="quick-btns">
-
-<button type="button" class="quick-btn" onclick="jumpToItem(1)">文字を大きくしたい</button>
-
-<button type="button" class="quick-btn" onclick="jumpToItem(2)">画面が勝手に回る</button>
-
-<button type="button" class="quick-btn" onclick="jumpToItem(3)">音量を大きくしたい</button>
-
-<button type="button" class="quick-btn" onclick="jumpToItem(4)">画面がすぐ暗くなる</button>
-
-<button type="button" class="quick-btn" onclick="jumpToItem(5)">Wi-Fiにつなぎたい</button>
-
-<button type="button" class="quick-btn" onclick="jumpToItem(10)">LINEの通知を止めたい</button>
-
-</div>
-
-</div>
-
-</div>
-
-
-
-<div class="status-bar">
-
-<span id="countLabel">0件表示</span>
-
-<span>タップで1件ずつ開閉</span>
-
-</div>
-
-
-
-<div id="listContainer" class="list-wrap"></div>
-
-</div>
-
-
-
-<script>
-
-const QA_DATA = [
-
-{
-
-no: 1,
-
-tab: "settings",
-
-q: "文字を大きく・見やすくしたい",
-
-iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「テキストのサイズ」",
-
-androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「フォントサイズとスタイル（または文字サイズ）」",
-
-note: "スライダーを右に動かすと文字が大きくなります。大きすぎてボタンが押せなくならないよう相談者さんと一緒に確認してください。"
-
-},
-
-{
-
-no: 2,
-
-tab: "settings",
-
-q: "画面の自動回転を固定したい・直したい",
-
-iosPath: "画面右上から下にスワイプ ＞ 「縦向きロック（鍵＋丸矢印）」をタップ",
-
-androidPath: "画面上から下にスワイプ ＞ クイック設定の「自動回転」をタップ",
-
-note: "寝転んで見ると横向きになりやすいため、縦向き固定にしておくと扱いやすくなります。"
-
-},
-
-{
-
-no: 3,
-
-tab: "settings",
-
-q: "着信音・通知音・メディアの音量を調整したい",
-
-iosPath: "「設定」 ＞ 「サウンドと触覚」",
-
-androidPath: "「設定」 ＞ 「音とバイブレーション」",
-
-note: "着信音と動画・音楽の音量が別になっている機種が多いため、両方確認すると安心です。"
-
-},
-
-{
-
-no: 4,
-
-tab: "settings",
-
-q: "画面が消えるまでの時間（自動ロック）を変えたい",
-
-iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「自動ロック」",
-
-androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「画面タイムアウト（またはスリープ）」",
-
-note: "操作中にすぐ画面が消えてしまう場合は「1分〜5分」などに延ばすと落ち着いて操作できます。"
-
-},
-
-{
-
-no: 5,
-
-tab: "settings",
-
-q: "Wi-Fiに接続したい・つなぎ直したい",
-
-iosPath: "「設定」 ＞ 「Wi-Fi」",
-
-androidPath: "「設定」 ＞ 「ネットワークとインターネット」 ＞ 「インターネット（またはWi-Fi）」",
-
-note: "一度オフにしてからオンに戻すと再接続しやすくなります。パスワード入力が必要な場合は控えているか確認します。"
-
-},
-
-{
-
-no: 6,
-
-tab: "settings",
-
-q: "バッテリー残量を数字（%）で表示したい",
-
-iosPath: "「設定」 ＞ 「バッテリー」 ＞ 「バッテリー残量（%）」をオン",
-
-androidPath: "「設定」 ＞ 「バッテリー」 ＞ 「バッテリー残量（ステータスバーに表示）」をオン",
-
-note: "残量が数字で見えると外出時の充電目安がわかりやすくなります。"
-
-},
-
-{
-
-no: 7,
-
-tab: "settings",
-
-q: "パスコード・生体認証（指紋・顔）を確認したい",
-
-iosPath: "「設定」 ＞ 「Face IDとパスコード（またはTouch IDとパスコード）」",
-
-androidPath: "「設定」 ＞ 「セキュリティとプライバシー」 ＞ 「デバイスのロック解除」",
-
-note: "相談者さんご本人が忘れない設定になっているか、無理のない方法を選びます。"
-
-},
-
-{
-
-no: 8,
-
-tab: "settings",
-
-q: "ストレージ（空き容量）を確認したい",
-
-iosPath: "「設定」 ＞ 「一般」 ＞ 「iPhoneストレージ」",
-
-androidPath: "「設定」 ＞ 「ストレージ」",
-
-note: "写真や動画が増えすぎると動作が重くなったり更新できなくなったりします。"
-
-},
-
-{
-
-no: 9,
-
-tab: "settings",
-
-q: "機内モード・モバイルデータ通信を確認したい",
-
-iosPath: "「設定」 ＞ 「機内モード」／「モバイル通信」",
-
-androidPath: "「設定」 ＞ 「ネットワークとインターネット」",
-
-note: "外でネットにつながらないとき、機内モードがオンになっていないか最初に確認します。"
-
-},
-
-{
-
-no: 10,
-
-tab: "line",
-
-q: "LINEの通知音・バナー通知を止めたい・減らしたい",
-
-iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「通知」",
-
-androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「通知」",
-
-note: "グループLINEの通知が多い場合は、そのトークルームの「設定」から個別に通知オフにする方法もあります。"
-
-},
-
-{
-
-no: 11,
-
-tab: "line",
-
-q: "LINEのトーク履歴をバックアップしたい",
-
-iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トークのバックアップ」",
-
-androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トークのバックアップ」",
-
-note: "機種変更やトラブル時の備えとして、iCloudやGoogleドライブへのバックアップ状態を確認します。"
-
-},
-
-{
-
-no: 12,
-
-tab: "line",
-
-q: "LINEの文字サイズを変えたい",
-
-iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トーク」 ＞ 「フォントサイズ」",
-
-androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トーク」 ＞ 「フォントサイズ」",
-
-note: "LINEアプリ内だけの文字サイズ変更なので、他のアプリに影響せず調整できます。"
-
-},
-
-{
-
-no: 13,
-
-tab: "line",
-
-q: "知らない人からの友だち追加・メッセージを防ぎたい",
-
-iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「友だち」／「プライバシー管理」",
-
-androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「友だち」／「プライバシー管理」",
-
-note: "「IDによる友だち追加を許可」や「メッセージ受信拒否」の設定を確認します。"
-
-},
-
-{
-
-no: 14,
-
-tab: "other",
-
-q: "スクリーンショット（画面の撮影）を撮りたい",
-
-iosPath: "「サイドボタン」と「音量を上げるボタン」を同時に押してすぐ離す",
-
-androidPath: "「電源ボタン」と「音量を下げるボタン」を同時に押す",
-
-note: "エラー画面や設定画面を控えておくときに便利です。撮った画像は「写真」や「フォト」に保存されます。"
-
-},
-
-{
-
-no: 15,
-
-tab: "other",
-
-q: "カメラで撮った写真・動画を見返したい",
-
-iosPath: "ホーム画面の「写真」アプリをタップ",
-
-androidPath: "「フォト（Googleフォト）」または「ギャラリー」アプリをタップ",
-
-note: "「ライブラリ」や「アルバム」から最近撮った写真を確認できます。"
-
-},
-
-{
-
-no: 16,
-
-tab: "other",
-
-q: "アプリのアップデート（更新）をしたい",
-
-iosPath: "「App Store」 ＞ 右上のプロフィールアイコン ＞ 下へスクロールして更新",
-
-androidPath: "「Google Play ストア」 ＞ 右上のプロフィールアイコン ＞ 「アプリとデバイスの管理」",
-
-note: "不具合の修正やセキュリティ維持のため、Wi-Fi接続時にまとめて更新するのがおすすめです。"
-
-}
-
-];
-
-
-
-let currentTab = "settings";
-
-let currentOsMode = "auto";
-
-let detectedOs = "ios";
-
-
-
-function detectDeviceOs() {
-
-const ua = navigator.userAgent || "";
-
-if (/iPhone|iPad|iPod/i.test(ua)) {
-
-return "ios";
-
-}
-
-if (/Android/i.test(ua)) {
-
-return "android";
-
-}
-
-return "ios";
-
-}
-
-
-
-function getEffectiveOs() {
-
-if (currentOsMode === "auto") {
-
-return detectedOs;
-
-}
-
-return currentOsMode;
-
-}
-
-
-
-function updateBadge() {
-
-const badge = document.getElementById("deviceBadge");
-
-const ua = navigator.userAgent || "";
-
-const isActualIos = /iPhone|iPad|iPod/i.test(ua);
-
-const isActualAndroid = /Android/i.test(ua);
-
-
-
-badge.classList.remove("ios", "android");
-
-
-
-if (currentOsMode === "auto") {
-
-if (isActualAndroid) {
-
-badge.textContent = "自動判定：Android";
-
-badge.classList.add("android");
-
-} else if (isActualIos) {
-
-badge.textContent = "自動判定：iPhone";
-
-badge.classList.add("ios");
-
-} else {
-
-badge.textContent = "自動判定：iPhone表示";
-
-badge.classList.add("ios");
-
-}
-
-} else if (currentOsMode === "ios") {
-
-badge.textContent = "表示：iPhone";
-
-badge.classList.add("ios");
-
-} else if (currentOsMode === "android") {
-
-badge.textContent = "表示：Android";
-
-badge.classList.add("android");
-
-} else {
-
-badge.textContent = "表示：両方";
-
-}
-
-}
-
-
-
-function selectOs(mode) {
-
-currentOsMode = mode;
-
-document.querySelectorAll(".pill-btn").forEach((btn) => {
-
-btn.classList.toggle("active", btn.dataset.os === mode);
-
-});
-
-updateBadge();
-
-renderList();
-
-}
-
-
-
-function selectTab(tab) {
-
-currentTab = tab;
-
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-
-btn.classList.toggle("active", btn.dataset.tab === tab);
-
-});
-
-renderList();
-
-}
-
-
-
-function renderPathHtml(item) {
-
-if (currentOsMode === "both") {
-
-return `
-
-<div class="path-box">
-
-<span class="path-label">iPhone 行き先</span>
-
-${item.iosPath}
-
-</div>
-
-<div class="path-box">
-
-<span class="path-label">Android 行き先</span>
-
-${item.androidPath}
-
-</div>
-
-`;
-
-}
-
-const eff = getEffectiveOs();
-
-const label = eff === "android" ? "Android 行き先" : "iPhone 行き先";
-
-const pathText = eff === "android" ? item.androidPath : item.iosPath;
-
-return `
-
-<div class="path-box">
-
-<span class="path-label">${label}</span>
-
-${pathText}
-
-</div>
-
-`;
-
-}
-
-
-
-function renderList(openNo = null) {
-
-const container = document.getElementById("listContainer");
-
-const countLabel = document.getElementById("countLabel");
-
-const filtered = QA_DATA.filter((item) => item.tab === currentTab);
-
-
-
-countLabel.textContent = `${filtered.length}件表示`;
-
-
-
-container.innerHTML = filtered
-
-.map((item) => {
-
-const isOpen = openNo === item.no ? "open" : "";
-
-return `
-
-<details id="qa-${item.no}" class="qa-item" ${isOpen} onchange="handleExclusiveOpen(this)">
-
-<summary class="qa-summary">
-
-<span class="qa-q"><span class="qa-no">No.${item.no}</span>${item.q}</span>
-
-<span class="chevron">▼</span>
-
-</summary>
-
-<div class="qa-body">
-
-${renderPathHtml(item)}
-
-<div class="note-text">${item.note}</div>
-
-</div>
-
-</details>
-
-`;
-
-})
-
-.join("");
-
-}
-
-
-
-function handleExclusiveOpen(targetDetails) {
-
-if (!targetDetails.open) return;
-
-document.querySelectorAll("details.qa-item").forEach((el) => {
-
-if (el !== targetDetails) {
-
-el.open = false;
-
-}
-
-});
-
-}
-
-
-
-function jumpToItem(no) {
-
-const target = QA_DATA.find((item) => item.no === no);
-
-if (!target) return;
-
-
-
-if (currentTab !== target.tab) {
-
-currentTab = target.tab;
-
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-
-btn.classList.toggle("active", btn.dataset.tab === currentTab);
-
-});
-
-}
-
-
-
-renderList(no);
-
-
-
-setTimeout(() => {
-
-const el = document.getElementById(`qa-${no}`);
-
-if (el) {
-
-el.open = true;
-
-handleExclusiveOpen(el);
-
-el.scrollIntoView({ behavior: "smooth", block: "start" });
-
-}
-
-}, 30);
-
-}
-
-
-
-document.addEventListener("DOMContentLoaded", () => {
-
-detectedOs = detectDeviceOs();
-
-updateBadge();
-
-renderList();
-
-});
-
-</script>
-
+  <div class="app">
+    <div class="header-card">
+      <div class="title-row">
+        <h1>スマホ設定・行き先ナビ</h1>
+        <span id="deviceBadge" class="device-badge">確認中</span>
+      </div>
+
+      <div class="os-bar">
+        <span class="os-label">機種表示：</span>
+        <button type="button" class="pill-btn active" data-os="auto" onclick="selectOs('auto')">自動判定</button>
+        <button type="button" class="pill-btn" data-os="ios" onclick="selectOs('ios')">iPhone</button>
+        <button type="button" class="pill-btn" data-os="android" onclick="selectOs('android')">Android</button>
+        <button type="button" class="pill-btn" data-os="both" onclick="selectOs('both')">両方</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="settings" onclick="selectTab('settings')">基本操作・設定</button>
+        <button type="button" class="tab-btn" data-tab="line" onclick="selectTab('line')">LINEの使い方</button>
+        <button type="button" class="tab-btn" data-tab="other" onclick="selectTab('other')">その他・便利機能</button>
+      </div>
+
+      <div class="quick-section">
+        <div class="quick-title">よく出る困りごと（タップで該当項目へ）</div>
+        <div class="quick-btns">
+          <button type="button" class="quick-btn" onclick="jumpToItem(1)">文字を大きくしたい</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(2)">画面が勝手に回る</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(3)">音量を大きくしたい</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(4)">画面がすぐ暗くなる</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(5)">Wi-Fiにつなぎたい</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(10)">LINEの通知を止めたい</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="countLabel">0件表示</span>
+      <span>タップで1件ずつ開閉</span>
+    </div>
+
+    <div id="listContainer" class="list-wrap"></div>
+  </div>
+
+  <script>
+    const QA_DATA = [
+      {
+        no: 1,
+        tab: "settings",
+        q: "文字を大きく・見やすくしたい",
+        iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「テキストのサイズ」",
+        androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「フォントサイズとスタイル（または文字サイズ）」",
+        note: "スライダーを右に動かすと文字が大きくなります。大きすぎてボタンが押せなくならないよう相談者さんと一緒に確認してください。"
+      },
+      {
+        no: 2,
+        tab: "settings",
+        q: "画面の自動回転を固定したい・直したい",
+        iosPath: "画面右上から下にスワイプ ＞ 「縦向きロック（鍵＋丸矢印）」をタップ",
+        androidPath: "画面上から下にスワイプ ＞ クイック設定の「自動回転」をタップ",
+        note: "寝転んで見ると横向きになりやすいため、縦向き固定にしておくと扱いやすくなります。"
+      },
+      {
+        no: 3,
+        tab: "settings",
+        q: "着信音・通知音・メディアの音量を調整したい",
+        iosPath: "「設定」 ＞ 「サウンドと触覚」",
+        androidPath: "「設定」 ＞ 「音とバイブレーション」",
+        note: "着信音と動画・音楽の音量が別になっている機種が多いため、両方確認すると安心です。"
+      },
+      {
+        no: 4,
+        tab: "settings",
+        q: "画面が消えるまでの時間（自動ロック）を変えたい",
+        iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「自動ロック」",
+        androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「画面タイムアウト（またはスリープ）」",
+        note: "操作中にすぐ画面が消えてしまう場合は「1分〜5分」などに延ばすと落ち着いて操作できます。"
+      },
+      {
+        no: 5,
+        tab: "settings",
+        q: "Wi-Fiに接続したい・つなぎ直したい",
+        iosPath: "「設定」 ＞ 「Wi-Fi」",
+        androidPath: "「設定」 ＞ 「ネットワークとインターネット」 ＞ 「インターネット（またはWi-Fi）」",
+        note: "一度オフにしてからオンに戻すと再接続しやすくなります。パスワード入力が必要な場合は控えているか確認します。"
+      },
+      {
+        no: 6,
+        tab: "settings",
+        q: "バッテリー残量を数字（%）で表示したい",
+        iosPath: "「設定」 ＞ 「バッテリー」 ＞ 「バッテリー残量（%）」をオン",
+        androidPath: "「設定」 ＞ 「バッテリー」 ＞ 「バッテリー残量（ステータスバーに表示）」をオン",
+        note: "残量が数字で見えると外出時の充電目安がわかりやすくなります。"
+      },
+      {
+        no: 7,
+        tab: "settings",
+        q: "パスコード・生体認証（指紋・顔）を確認したい",
+        iosPath: "「設定」 ＞ 「Face IDとパスコード（またはTouch IDとパスコード）」",
+        androidPath: "「設定」 ＞ 「セキュリティとプライバシー」 ＞ 「デバイスのロック解除」",
+        note: "相談者さんご本人が忘れない設定になっているか、無理のない方法を選びます。"
+      },
+      {
+        no: 8,
+        tab: "settings",
+        q: "ストレージ（空き容量）を確認したい",
+        iosPath: "「設定」 ＞ 「一般」 ＞ 「iPhoneストレージ」",
+        androidPath: "「設定」 ＞ 「ストレージ」",
+        note: "写真や動画が増えすぎると動作が重くなったり更新できなくなったりします。"
+      },
+      {
+        no: 9,
+        tab: "settings",
+        q: "機内モード・モバイルデータ通信を確認したい",
+        iosPath: "「設定」 ＞ 「機内モード」／「モバイル通信」",
+        androidPath: "「設定」 ＞ 「ネットワークとインターネット」",
+        note: "外でネットにつながらないとき、機内モードがオンになっていないか最初に確認します。"
+      },
+      {
+        no: 10,
+        tab: "line",
+        q: "LINEの通知音・バナー通知を止めたい・減らしたい",
+        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「通知」",
+        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「通知」",
+        note: "グループLINEの通知が多い場合は、そのトークルームの「設定」から個別に通知オフにする方法もあります。"
+      },
+      {
+        no: 11,
+        tab: "line",
+        q: "LINEのトーク履歴をバックアップしたい",
+        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トークのバックアップ」",
+        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トークのバックアップ」",
+        note: "機種変更やトラブル時の備えとして、iCloudやGoogleドライブへのバックアップ状態を確認します。"
+      },
+      {
+        no: 12,
+        tab: "line",
+        q: "LINEの文字サイズを変えたい",
+        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トーク」 ＞ 「フォントサイズ」",
+        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トーク」 ＞ 「フォントサイズ」",
+        note: "LINEアプリ内だけの文字サイズ変更なので、他のアプリに影響せず調整できます。"
+      },
+      {
+        no: 13,
+        tab: "line",
+        q: "知らない人からの友だち追加・メッセージを防ぎたい",
+        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「友だち」／「プライバシー管理」",
+        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「友だち」／「プライバシー管理」",
+        note: "「IDによる友だち追加を許可」や「メッセージ受信拒否」の設定を確認します。"
+      },
+      {
+        no: 14,
+        tab: "other",
+        q: "スクリーンショット（画面の撮影）を撮りたい",
+        iosPath: "「サイドボタン」と「音量を上げるボタン」を同時に押してすぐ離す",
+        androidPath: "「電源ボタン」と「音量を下げるボタン」を同時に押す",
+        note: "エラー画面や設定画面を控えておくときに便利です。撮った画像は「写真」や「フォト」に保存されます。"
+      },
+      {
+        no: 15,
+        tab: "other",
+        q: "カメラで撮った写真・動画を見返したい",
+        iosPath: "ホーム画面の「写真」アプリをタップ",
+        androidPath: "「フォト（Googleフォト）」または「ギャラリー」アプリをタップ",
+        note: "「ライブラリ」や「アルバム」から最近撮った写真を確認できます。"
+      },
+      {
+        no: 16,
+        tab: "other",
+        q: "アプリのアップデート（更新）をしたい",
+        iosPath: "「App Store」 ＞ 右上のプロフィールアイコン ＞ 下へスクロールして更新",
+        androidPath: "「Google Play ストア」 ＞ 右上のプロフィールアイコン ＞ 「アプリとデバイスの管理」",
+        note: "不具合の修正やセキュリティ維持のため、Wi-Fi接続時にまとめて更新するのがおすすめです。"
+      }
+    ];
+
+    let currentTab = "settings";
+    let currentOsMode = "auto";
+    let detectedOs = "ios";
+
+    function detectDeviceOs() {
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        return "ios";
+      }
+      if (/Android/i.test(ua)) {
+        return "android";
+      }
+      return "ios";
+    }
+
+    function getEffectiveOs() {
+      if (currentOsMode === "auto") {
+        return detectedOs;
+      }
+      return currentOsMode;
+    }
+
+    function updateBadge() {
+      const badge = document.getElementById("deviceBadge");
+      const ua = navigator.userAgent || "";
+      const isActualIos = /iPhone|iPad|iPod/i.test(ua);
+      const isActualAndroid = /Android/i.test(ua);
+
+      badge.classList.remove("ios", "android");
+
+      if (currentOsMode === "auto") {
+        if (isActualAndroid) {
+          badge.textContent = "自動判定：Android";
+          badge.classList.add("android");
+        } else if (isActualIos) {
+          badge.textContent = "自動判定：iPhone";
+          badge.classList.add("ios");
+        } else {
+          badge.textContent = "自動判定：iPhone表示";
+          badge.classList.add("ios");
+        }
+      } else if (currentOsMode === "ios") {
+        badge.textContent = "表示：iPhone";
+        badge.classList.add("ios");
+      } else if (currentOsMode === "android") {
+        badge.textContent = "表示：Android";
+        badge.classList.add("android");
+      } else {
+        badge.textContent = "表示：両方";
+      }
+    }
+
+    function selectOs(mode) {
+      currentOsMode = mode;
+      document.querySelectorAll(".pill-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.os === mode);
+      });
+      updateBadge();
+      renderList();
+    }
+
+    function selectTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      renderList();
+    }
+
+    function renderPathHtml(item) {
+      if (currentOsMode === "both") {
+        return `
+          <div class="path-box">
+            <span class="path-label">iPhone 行き先</span>
+            ${item.iosPath}
+          </div>
+          <div class="path-box">
+            <span class="path-label">Android 行き先</span>
+            ${item.androidPath}
+          </div>
+        `;
+      }
+      const eff = getEffectiveOs();
+      const label = eff === "android" ? "Android 行き先" : "iPhone 行き先";
+      const pathText = eff === "android" ? item.androidPath : item.iosPath;
+      return `
+        <div class="path-box">
+          <span class="path-label">${label}</span>
+          ${pathText}
+        </div>
+      `;
+    }
+
+    function renderList(openNo = null) {
+      const container = document.getElementById("listContainer");
+      const countLabel = document.getElementById("countLabel");
+      const filtered = QA_DATA.filter((item) => item.tab === currentTab);
+
+      countLabel.textContent = `${filtered.length}件表示`;
+
+      container.innerHTML = filtered
+        .map((item) => {
+          const isOpen = openNo === item.no ? "open" : "";
+          return `
+            <details id="qa-${item.no}" class="qa-item" ${isOpen} onchange="handleExclusiveOpen(this)">
+              <summary class="qa-summary">
+                <span class="qa-q"><span class="qa-no">No.${item.no}</span>${item.q}</span>
+                <span class="chevron">▼</span>
+              </summary>
+              <div class="qa-body">
+                ${renderPathHtml(item)}
+                <div class="note-text">${item.note}</div>
+              </div>
+            </details>
+          `;
+        })
+        .join("");
+    }
+
+    function handleExclusiveOpen(targetDetails) {
+      if (!targetDetails.open) return;
+      document.querySelectorAll("details.qa-item").forEach((el) => {
+        if (el !== targetDetails) {
+          el.open = false;
+        }
+      });
+    }
+
+    function jumpToItem(no) {
+      const target = QA_DATA.find((item) => item.no === no);
+      if (!target) return;
+
+      if (currentTab !== target.tab) {
+        currentTab = target.tab;
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === currentTab);
+        });
+      }
+
+      renderList(no);
+
+      setTimeout(() => {
+        const el = document.getElementById(`qa-${no}`);
+        if (el) {
+          el.open = true;
+          handleExclusiveOpen(el);
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 30);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      detectedOs = detectDeviceOs();
+      updateBadge();
+      renderList();
+    });
+  </script>
 </body>
-
-</html> 
-
+</html>
