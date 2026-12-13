@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>スマホ設定・行き先ナビ</title>
+  <title>スマホ設定・行き先ナビ（ver.7.1）</title>
+  <!-- Version: ver.7.1 (Aligned with サポーターズエピソード Ver7.0 / 現場改定版) -->
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3CS9QK7HHZ"></script>
   <script>
@@ -186,10 +187,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--muted);
       margin: 0 2px 10px;
+    }
+
+    .version-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .list-wrap {
@@ -310,6 +319,7 @@
           <button type="button" class="quick-btn" onclick="jumpToItem(4)">画面がすぐ暗くなる</button>
           <button type="button" class="quick-btn" onclick="jumpToItem(5)">Wi-Fiにつなぎたい</button>
           <button type="button" class="quick-btn" onclick="jumpToItem(10)">LINEの通知を止めたい</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(998)">画面が拡大して戻らない</button>
           <button type="button" class="quick-btn" onclick="jumpToItem(999)">マイナアプリが使えない</button>
         </div>
       </div>
@@ -317,13 +327,17 @@
 
     <div class="status-bar">
       <span id="countLabel">0件表示</span>
-      <span>タップで1件ずつ開閉</span>
+      <span class="version-tag">ver.7.1</span>
     </div>
 
     <div id="listContainer" class="list-wrap"></div>
   </div>
 
   <script>
+    // APP_VERSION: ver.7.1
+    // 独自追加・拡張枠は 999 から降順（998, 997...）で採番するルール
+    const APP_VERSION = "ver.7.1";
+
     const QA_DATA = [
       {
         no: 1,
@@ -355,7 +369,7 @@
         q: "画面が消えるまでの時間（自動ロック）を変えたい",
         iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「自動ロック」",
         androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「画面タイムアウト（またはスリープ）」",
-        note: "操作中にすぐ画面が消えてしまう場合は「1分〜5分」などに延ばすと落ち着いて操作できます。"
+        note: "操作中にすぐ画面が消えてしまう場合は「1分〜5分」などに延ばすと落ち着いて操作できます。iPhoneで選択できない・変えられない場合は、先に「設定 ＞ バッテリー ＞ 低電力モード（省電力）」をオフにしてください（低電力モード中は30秒固定になります）。"
       },
       {
         no: 5,
@@ -452,6 +466,70 @@
         iosPath: "「App Store」 ＞ 右上のプロフィールアイコン ＞ 下へスクロールして更新",
         androidPath: "「Google Play ストア」 ＞ 右上のプロフィールアイコン ＞ 「アプリとデバイスの管理」",
         note: "不具合の修正やセキュリティ維持のため、Wi-Fi接続時にまとめて更新するのがおすすめです。"
+      },
+      {
+        no: 991,
+        tab: "other",
+        q: "交通系ICカードをスマホに登録したい",
+        iosPath: "各交通系ICアプリ／Appleウォレットの案内に沿って確認",
+        androidPath: "各交通系ICアプリの案内に沿って確認",
+        note: "クレカ連携が必要になる場合があり、相談会だけで深追いしすぎない枠です。駅員や各社サポート窓口・公式案内への誘導も検討します。"
+      },
+      {
+        no: 992,
+        tab: "other",
+        q: "同じ画面が繰り返す・スマホの挙動がおかしい",
+        iosPath: "無理に操作せず、契約中の携帯電話会社窓口へ相談",
+        androidPath: "無理に操作せず、契約中の携帯電話会社窓口へ相談",
+        note: "悪質アプリや不具合の可能性があるため、その場で粘らず携帯会社窓口へ誘導します。"
+      },
+      {
+        no: 993,
+        tab: "other",
+        q: "知らないメール・不審な案内が届いた",
+        iosPath: "メールアプリで該当メールを削除／迷惑メールへ移動",
+        androidPath: "メールアプリで該当メールを削除／迷惑メールへ移動",
+        note: "開いただけでもURLや添付ファイル・ボタンは押さない、返信しない、迷ったら家族や窓口へ相談することを伝えます。"
+      },
+      {
+        no: 994,
+        tab: "other",
+        q: "入れたはずのアプリが見つからない・ホーム画面を整理したい",
+        iosPath: "ホーム画面中央を上から下へスワイプ ＞ 検索欄にアプリ名を入力",
+        androidPath: "画面を下から上へスワイプ（アプリ一覧） ＞ 上部検索欄にアプリ名を入力",
+        note: "削除ではなく別ページやフォルダに入っているだけのことが多いです。よく使うものはホーム画面へ戻すと探しやすくなります。"
+      },
+      {
+        no: 995,
+        tab: "settings",
+        q: "キーボードがローマ字・英語になって日本語が打てない",
+        iosPath: "キーボード左下の「地球儀」マークをタップ／長押しして日本語を選択",
+        androidPath: "キーボード下部の「あa1」や「地球儀」マークをタップして切替",
+        note: "誤操作で切り替わっても元に戻せることを伝えると安心されます。"
+      },
+      {
+        no: 996,
+        tab: "other",
+        q: "反応しない・固まったアプリを終了（再起動）したい",
+        iosPath: "画面下から上へスワイプして少し止める（またはホームボタン2回） ＞ アプリを上にスワイプ",
+        androidPath: "アプリ履歴ボタン（または下から上へスワイプして少し止める） ＞ アプリを上にスワイプ",
+        note: "起動しすぎたアプリを閉じると動作が落ち着くことがあります。"
+      },
+      {
+        no: 997,
+        tab: "other",
+        q: "QRコードを読み取りたい",
+        iosPath: "「カメラ」アプリを起動 ＞ QRコードを映して出たリンクをタップ",
+        androidPath: "「カメラ」アプリ（またはGoogleレンズ等）を起動 ＞ QRコードを映してリンクをタップ",
+        note: "Androidは機種により標準カメラで読めない場合があるため、非対応機種は別の読み取り手段を確認します。"
+      },
+      {
+        no: 998,
+        tab: "settings",
+        q: "ロック画面や画面全体が拡大されて戻らない",
+        iosPath: "画面を3本指でダブルタップ（または「設定 ＞ アクセシビリティ ＞ ズーム」をオフ）",
+        androidPath: "画面右側の「拡大アイコン」をタップ（または「設定 ＞ ユーザー補助 ＞ 拡大」をオフ）",
+        note: "誤操作で拡大状態になっても解除できるため、焦らず元の倍率に戻します。"
       },
       {
         no: 999,
