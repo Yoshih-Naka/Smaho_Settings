@@ -1267,7 +1267,7 @@
     }
 
     function renderAnswerBody(item) {
-      const isHidden = drillMode && !revealedSet.has(item.no);
+      const isHidden = !drillMode && !revealedSet.has(item.no);
       if (isHidden) {
         return `
           <div class="mask-box">
