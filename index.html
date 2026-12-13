@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>スマホ設定・行き先ナビ（ver.7.1）</title>
-  <!-- Version: ver.7.1 (Aligned with サポーターズエピソード Ver7.0 / 現場改定版) -->
+  <title>スマホ設定・行き先ナビ</title>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3CS9QK7HHZ"></script>
   <script>
@@ -25,6 +24,11 @@
       --goal-bg: #fff4e5;
       --goal-border: #f0a84b;
       --goal-text: #8a3b00;
+      --point-bg: #f1f5f9;
+      --point-border: #cbd5e1;
+      --drill-bg: #fff8e7;
+      --drill-border: #eab308;
+      --drill-text: #854d0e;
       --android-bg: #e9f8ee;
       --android-text: #156938;
       --ios-bg: #eef2ff;
@@ -42,7 +46,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
+      font-size: 13.5px;
     }
 
     .app {
@@ -54,8 +59,8 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
@@ -64,19 +69,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.08rem;
       font-weight: 800;
     }
 
     .device-badge {
-      font-size: 0.85rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--primary-soft);
       color: var(--primary);
@@ -98,11 +103,11 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .os-label {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
       margin-right: 2px;
@@ -113,8 +118,8 @@
       background: #fff;
       color: var(--text);
       border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 0.9rem;
+      padding: 4px 10px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -125,20 +130,45 @@
       color: #fff;
     }
 
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .drill-btn {
+      border: 1px solid var(--drill-border);
+      background: var(--drill-bg);
+      color: var(--drill-text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .drill-btn.active {
+      background: var(--drill-text);
+      border-color: var(--drill-text);
+      color: #fff;
+    }
+
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .tab-btn {
       border: 2px solid var(--border);
       background: #fff;
       color: var(--text);
-      border-radius: 12px;
-      padding: 10px 6px;
-      font-size: 0.92rem;
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       text-align: center;
@@ -150,37 +180,67 @@
       color: #fff;
     }
 
+    .search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .clear-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .quick-section {
       border-top: 1px solid var(--border);
-      padding-top: 10px;
+      padding-top: 8px;
     }
 
     .quick-title {
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .quick-btns {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
 
     .quick-btn {
       border: 1px solid #b9cdf2;
       background: var(--primary-soft);
       color: var(--primary);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.88rem;
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .quick-btn:active {
-      transform: scale(0.98);
     }
 
     .status-bar {
@@ -188,23 +248,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.85rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--muted);
-      margin: 0 2px 10px;
-    }
-
-    .version-tag {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--muted);
-      white-space: nowrap;
+      margin: 0 2px 8px;
     }
 
     .list-wrap {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     details.qa-item {
@@ -212,7 +265,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      scroll-margin-top: 12px;
+      scroll-margin-top: 10px;
     }
 
     details.qa-item[open] {
@@ -225,11 +278,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 13px 14px;
+      gap: 8px;
+      padding: 10px 12px;
       cursor: pointer;
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.88rem;
     }
 
     summary.qa-summary::-webkit-details-marker {
@@ -242,12 +295,12 @@
 
     .qa-no {
       color: var(--primary);
-      font-size: 0.82rem;
-      margin-right: 6px;
+      font-size: 0.74rem;
+      margin-right: 5px;
     }
 
     .chevron {
-      font-size: 0.85rem;
+      font-size: 0.76rem;
       color: var(--muted);
       transition: transform 0.2s;
     }
@@ -258,33 +311,88 @@
     }
 
     .qa-body {
-      padding: 0 14px 14px;
+      padding: 0 12px 11px;
       border-top: 1px dashed var(--border);
     }
 
+    .mask-box {
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 9px;
+      background: var(--drill-bg);
+      border: 1px dashed var(--drill-border);
+      text-align: center;
+    }
+
+    .reveal-btn {
+      border: 1px solid var(--drill-border);
+      background: #fff;
+      color: var(--drill-text);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .path-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
       background: var(--goal-bg);
       border: 1px solid var(--goal-border);
       color: var(--goal-text);
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.84rem;
+      overflow-x: auto;
+      white-space: nowrap;
     }
 
     .path-label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.7rem;
       font-weight: 700;
       margin-bottom: 2px;
       opacity: 0.85;
     }
 
-    .note-text {
-      margin-top: 8px;
-      font-size: 0.9rem;
+    /* 対応ポイント：小さい文字＋横スクロール対応 */
+    .point-box {
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--point-bg);
+      border: 1px solid var(--point-border);
+      font-size: 0.68rem;
+      line-height: 1.35;
       color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .point-label {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    .note-text {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .empty-msg {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
     }
   </style>
 </head>
@@ -304,22 +412,37 @@
         <button type="button" class="pill-btn" data-os="both" onclick="selectOs('both')">両方</button>
       </div>
 
+      <div class="sub-bar">
+        <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">答え隠し：OFF</button>
+      </div>
+
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="settings" onclick="selectTab('settings')">基本操作・設定</button>
         <button type="button" class="tab-btn" data-tab="line" onclick="selectTab('line')">LINEの使い方</button>
         <button type="button" class="tab-btn" data-tab="other" onclick="selectTab('other')">その他・便利機能</button>
       </div>
 
+      <div class="search-row">
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          placeholder="キーワード・番号・ポイントで検索"
+          oninput="handleSearchInput()"
+        />
+        <button type="button" class="clear-btn" onclick="clearSearch()">クリア</button>
+      </div>
+
       <div class="quick-section">
         <div class="quick-title">よく出る困りごと（タップで該当項目へ）</div>
         <div class="quick-btns">
           <button type="button" class="quick-btn" onclick="jumpToItem(1)">文字を大きくしたい</button>
-          <button type="button" class="quick-btn" onclick="jumpToItem(2)">画面が勝手に回る</button>
-          <button type="button" class="quick-btn" onclick="jumpToItem(3)">音量を大きくしたい</button>
-          <button type="button" class="quick-btn" onclick="jumpToItem(4)">画面がすぐ暗くなる</button>
-          <button type="button" class="quick-btn" onclick="jumpToItem(5)">Wi-Fiにつなぎたい</button>
-          <button type="button" class="quick-btn" onclick="jumpToItem(10)">LINEの通知を止めたい</button>
-          <button type="button" class="quick-btn" onclick="jumpToItem(998)">画面が拡大して戻らない</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(14)">画面がくるくる回る</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(17)">フリーWi-Fi対策</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(23)">画面がすぐ暗くなる</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(36)">QRコード読み込み</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(42)">LINE送信取消</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(55)">不審なメール</button>
           <button type="button" class="quick-btn" onclick="jumpToItem(999)">マイナアプリが使えない</button>
         </div>
       </div>
@@ -327,209 +450,634 @@
 
     <div class="status-bar">
       <span id="countLabel">0件表示</span>
-      <span class="version-tag">ver.7.1</span>
     </div>
 
     <div id="listContainer" class="list-wrap"></div>
   </div>
 
   <script>
-    // APP_VERSION: ver.7.1
-    // 独自追加・拡張枠は 999 から降順（998, 997...）で採番するルール
-    const APP_VERSION = "ver.7.1";
-
+    // 出典：TOKYOスマホサポーター【事例集】「サポーターズエピソード」Ver7.0（No.1〜69）＋ No.999
     const QA_DATA = [
       {
         no: 1,
         tab: "settings",
-        q: "文字を大きく・見やすくしたい",
-        iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「テキストのサイズ」",
-        androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「フォントサイズとスタイル（または文字サイズ）」",
-        note: "スライダーを右に動かすと文字が大きくなります。大きすぎてボタンが押せなくならないよう相談者さんと一緒に確認してください。"
+        q: "文字を大きく・見やすくしたい（画面上のフォントサイズを大きくしたい）",
+        iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「文字を太くする」をオン ／ 「テキストサイズを変更」のスライダーで調整",
+        androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「表示サイズとテキスト」 ＞ 「テキストを太字にする」をオン ／ 「フォントサイズ」のスライダーで調整",
+        point: "本質的に何に困っているかを把握するために相談内容 深掘りヒアリング。文字サイズ＋太さ変更で読みやすくなる場合あり。",
+        note: ""
       },
       {
         no: 2,
         tab: "settings",
-        q: "画面の自動回転を固定したい・直したい",
-        iosPath: "画面右上から下にスワイプ ＞ 「縦向きロック（鍵＋丸矢印）」をタップ",
-        androidPath: "画面上から下にスワイプ ＞ クイック設定の「自動回転」をタップ",
-        note: "寝転んで見ると横向きになりやすいため、縦向き固定にしておくと扱いやすくなります。"
+        q: "「『あいう』と打とうとしても『あああ』となる」⇒キーボード入力のコツを知りたい",
+        iosPath: "トグル入力：画面は軽く触る（強く押すとフリックになりやすい）／フリック入力：入力方向へスワイプ（例：「い」は「あ」をタップし指を離さず左へスワイプ）・長押しで候補表示",
+        androidPath: "トグル入力：軽くタッチ、タップ間隔が空くと別文字認識になる場合あり／フリック入力：方向へスワイプ・長押しで候補表示",
+        point: "「ゆっくりでも大丈夫ですよ」など安心する声かけ。必修教材「3. スマートフォンの基本操作」参照。",
+        note: ""
       },
       {
         no: 3,
         tab: "settings",
-        q: "着信音・通知音・メディアの音量を調整したい",
-        iosPath: "「設定」 ＞ 「サウンドと触覚」",
-        androidPath: "「設定」 ＞ 「音とバイブレーション」",
-        note: "着信音と動画・音楽の音量が別になっている機種が多いため、両方確認すると安心です。"
+        q: "「キーボードでの文字入力が苦手」⇒他の文字入力の方法を知りたい",
+        iosPath: "文字入力画面でキーボードの「マイクボタン」をタップ ＞ 話しかける（一定時間無音で自動終了）",
+        androidPath: "文字入力画面でキーボードの「マイクボタン」をタップ ＞ 話しかける（マイクボタン再タップで終了）",
+        point: "静かな場所でマイクに向かってゆっくりはっきり話す。事前に話す内容を考えると「えー」「あー」を減らせる。必修教材「3. スマートフォンの基本操作」参照。",
+        note: ""
       },
       {
         no: 4,
         tab: "settings",
-        q: "画面が消えるまでの時間（自動ロック）を変えたい",
-        iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「自動ロック」",
-        androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「画面タイムアウト（またはスリープ）」",
-        note: "操作中にすぐ画面が消えてしまう場合は「1分〜5分」などに延ばすと落ち着いて操作できます。iPhoneで選択できない・変えられない場合は、先に「設定 ＞ バッテリー ＞ 低電力モード（省電力）」をオフにしてください（低電力モード中は30秒固定になります）。"
+        q: "「キーボードがローマ字になって日本語が入力できない」⇒キーボード表示を変更したい",
+        iosPath: "キーボード左下の「地球儀」マークを数回タップして日本語を選択、または「地球儀」長押し＞「日本語かな」を選択",
+        androidPath: "キーボード下部の「あa1」や「地球儀」マークをタップして切り替え",
+        point: "無意識の画面タッチでいつもと違う状態になり驚く方がいる。元に戻す操作があることを伝える。",
+        note: ""
       },
       {
         no: 5,
         tab: "settings",
-        q: "Wi-Fiに接続したい・つなぎ直したい",
-        iosPath: "「設定」 ＞ 「Wi-Fi」",
-        androidPath: "「設定」 ＞ 「ネットワークとインターネット」 ＞ 「インターネット（またはWi-Fi）」",
-        note: "一度オフにしてからオンに戻すと再接続しやすくなります。パスワード入力が必要な場合は控えているか確認します。"
+        q: "「Webサイト上などの長い文章を写すのに打つのが大変」⇒コピー＆ペーストのやり方を知りたい",
+        iosPath: "テキストを長押し ＞ 「開始位置」「終了位置」を指で調整 ＞ 「コピー」 ＞ 貼り付け先を長押し＞「ペースト」",
+        androidPath: "テキストを長押し ＞ 「開始位置」「終了位置」を指で調整 ＞ 「コピー」 ＞ 貼り付け先を長押し＞「貼り付け」",
+        point: "「長押し」で強く押す相談者には「画面をタッチしたまま少し待つ」などと言い換えると伝わりやすい。",
+        note: ""
       },
       {
         no: 6,
         tab: "settings",
-        q: "バッテリー残量を数字（%）で表示したい",
-        iosPath: "「設定」 ＞ 「バッテリー」 ＞ 「バッテリー残量（%）」をオン",
-        androidPath: "「設定」 ＞ 「バッテリー」 ＞ 「バッテリー残量（ステータスバーに表示）」をオン",
-        note: "残量が数字で見えると外出時の充電目安がわかりやすくなります。"
+        q: "「夜にカメラで写真を撮ろうとすると暗くてはっきり写らない」⇒フラッシュの設定方法を知りたい",
+        iosPath: "「カメラ」 ＞ 「稲妻アイコン（フラッシュアイコン）」を長押し ＞ 「自動／オン／オフ」から選択",
+        androidPath: "「カメラ」 ＞ 「設定アイコン」 ＞ 「光量の調整」 ＞ 「フラッシュ／夜景モード／なし」から選択（※機種により異なる）",
+        point: "オンのままにすると昼間も光るためオフ方法も案内。フラッシュ時は撮影まで数秒かかる場合があるのでブレ防止のため動かず待つよう伝える。",
+        note: ""
       },
       {
         no: 7,
         tab: "settings",
-        q: "パスコード・生体認証（指紋・顔）を確認したい",
-        iosPath: "「設定」 ＞ 「Face IDとパスコード（またはTouch IDとパスコード）」",
-        androidPath: "「設定」 ＞ 「セキュリティとプライバシー」 ＞ 「デバイスのロック解除」",
-        note: "相談者さんご本人が忘れない設定になっているか、無理のない方法を選びます。"
+        q: "「写真を撮りたいのに動画になってしまう」⇒写真・動画の撮影方法を知りたい",
+        iosPath: "「カメラ」を起動 ＞ 「シャッターボタン」をタップ（長押しすると動画になるため軽くタッチ）",
+        androidPath: "「カメラ」を起動 ＞ 「シャッターボタン」をタップ（長押しすると動画になるため軽くタッチ）",
+        point: "シャッターボタン長押しで動画になるため軽くタッチするだけでよいと伝える。「優しくポンッとタッチ」など擬音も有効。必修教材「5. 電話・メール・カメラの使い方」参照。",
+        note: ""
       },
       {
         no: 8,
         tab: "settings",
-        q: "ストレージ（空き容量）を確認したい",
-        iosPath: "「設定」 ＞ 「一般」 ＞ 「iPhoneストレージ」",
-        androidPath: "「設定」 ＞ 「ストレージ」",
-        note: "写真や動画が増えすぎると動作が重くなったり更新できなくなったりします。"
+        q: "「間違えて撮ってしまった写真がある」⇒写真の削除方法を知りたい",
+        iosPath: "「写真」 ＞ 不要な写真 ＞ 「ゴミ箱アイコン」＞「写真を削除」／完全削除は「最近削除した項目」＞「削除」＞「すべてのデバイスから削除」",
+        androidPath: "「写真アプリ」 ＞ 不要な写真 ＞ 「ゴミ箱」＞「ゴミ箱に移動」／完全削除は「コレクション」＞「ゴミ箱」＞「削除」＞「完全に削除」（※機種により異なる）",
+        point: "相談者の個人情報に関わる部分は「見ない・操作しない」。必修教材「5. 電話・メール・カメラの使い方」参照。",
+        note: ""
       },
       {
         no: 9,
         tab: "settings",
-        q: "機内モード・モバイルデータ通信を確認したい",
-        iosPath: "「設定」 ＞ 「機内モード」／「モバイル通信」",
-        androidPath: "「設定」 ＞ 「ネットワークとインターネット」",
-        note: "外でネットにつながらないとき、機内モードがオンになっていないか最初に確認します。"
+        q: "「電話の着信音を変えたい」",
+        iosPath: "「設定」 ＞ 「サウンドと触覚」 ＞ 「着信音」 ＞ 着信音を選択",
+        androidPath: "「設定」 ＞ 「音とバイブレーション」 ＞ 「着信音」 ＞ 着信音を選択＞「保存」",
+        point: "着信音以外にメッセージやメールの受信音も変更できること、LINEなど個別アプリの通知音はアプリ内設定から変更できることをあわせて伝える。",
+        note: ""
       },
       {
         no: 10,
-        tab: "line",
-        q: "LINEの通知音・バナー通知を止めたい・減らしたい",
-        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「通知」",
-        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「通知」",
-        note: "グループLINEの通知が多い場合は、そのトークルームの「設定」から個別に通知オフにする方法もあります。"
+        tab: "settings",
+        q: "「電話での保留方法がわからない」⇒保留の方法を知りたい",
+        iosPath: "通話画面の「マイクアイコン（消音アイコン）」を長押し／解除は同じアイコンをタップ",
+        androidPath: "通話画面の「その他」＞「保留」／解除は同じアイコンをタップ（※機種により異なる）",
+        point: "元の状態に戻す（保留解除）方法まであわせて伝える。",
+        note: ""
       },
       {
         no: 11,
-        tab: "line",
-        q: "LINEのトーク履歴をバックアップしたい",
-        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トークのバックアップ」",
-        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トークのバックアップ」",
-        note: "機種変更やトラブル時の備えとして、iCloudやGoogleドライブへのバックアップ状態を確認します。"
+        tab: "settings",
+        q: "「相手のスマホに電話をかけたが繋がらず、留守番電話にも繋がらない」",
+        iosPath: "SMS代替を提案：「メッセージアプリ」＞「作成アイコン」＞ 宛先（連絡先名または電話番号）と本文を入力＞送信",
+        androidPath: "SMS代替を提案：「＋メッセージアプリ」＞ 右下の「＋」＞ 電話番号と本文を入力＞送信",
+        point: "留守番電話は相手の通信プラン・オプション加入状況で非対応の場合がある。連絡先を知らなくても電話番号で送れるSMSを案内。送れない場合は相手側のSMS送受信オフの可能性。",
+        note: ""
       },
       {
         no: 12,
-        tab: "line",
-        q: "LINEの文字サイズを変えたい",
-        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トーク」 ＞ 「フォントサイズ」",
-        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「トーク」 ＞ 「フォントサイズ」",
-        note: "LINEアプリ内だけの文字サイズ変更なので、他のアプリに影響せず調整できます。"
+        tab: "settings",
+        q: "「電話がかかってきた際に誰からの電話か分かるようにしたい」⇒連絡先登録のやり方を知りたい",
+        iosPath: "「連絡先アプリ」 ＞ 「＋」 ＞ 名前や電話番号などを入力 ＞ 完了／保存",
+        androidPath: "「電話アプリ」 ＞ 「連絡先」 ＞ 「＋」 ＞ 名前や電話番号などを入力 ＞ 「完了」や「保存」（※機種により異なる）",
+        point: "電話番号等の個人情報は「見ない・操作しない」。必修教材「5. 電話・メール・カメラの使い方」参照。",
+        note: ""
       },
       {
         no: 13,
-        tab: "line",
-        q: "知らない人からの友だち追加・メッセージを防ぎたい",
-        iosPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「友だち」／「プライバシー管理」",
-        androidPath: "LINE「ホーム」 ＞ 右上「設定（歯車）」 ＞ 「友だち」／「プライバシー管理」",
-        note: "「IDによる友だち追加を許可」や「メッセージ受信拒否」の設定を確認します。"
+        tab: "settings",
+        q: "「スマホで目覚ましってどうやってやるの？」⇒アラームの設定方法を知りたい",
+        iosPath: "「時計」アプリ ＞ 「アラーム」 ＞ 右上の「＋」 ＞ 時刻を設定 ＞ 「保存」",
+        androidPath: "「時計」または「アラーム」アプリ ＞ 「アラーム」 ＞ 「＋」 ＞ 時刻を設定 ＞ 「保存」または「OK」",
+        point: "「目覚まし＝アラーム」と言い換えると理解しやすい。実際に鳴るかの確認、音量確認、曜日別・毎日の繰り返し設定も案内すると親切。",
+        note: ""
       },
       {
         no: 14,
-        tab: "other",
-        q: "スクリーンショット（画面の撮影）を撮りたい",
-        iosPath: "「サイドボタン」と「音量を上げるボタン」を同時に押してすぐ離す",
-        androidPath: "「電源ボタン」と「音量を下げるボタン」を同時に押す",
-        note: "エラー画面や設定画面を控えておくときに便利です。撮った画像は「写真」や「フォト」に保存されます。"
+        tab: "settings",
+        q: "「スマホの画面が『くるくる』してしまう」⇒画面の向きの固定方法を知りたい",
+        iosPath: "「コントロールセンター」 ＞ 「画面の自動回転アイコン」をタップしてオン／オフ切替",
+        androidPath: "「設定」 ＞ 「画面設定」 ＞ 「画面の自動回転」をタップしてオン／オフ切替",
+        point: "「くるくるしちゃうんですね、それは困りましたね」と寄り添い、壊れていないことを伝える。自動回転オフでもYouTube等は全画面表示可能。",
+        note: ""
       },
       {
         no: 15,
-        tab: "other",
-        q: "カメラで撮った写真・動画を見返したい",
-        iosPath: "ホーム画面の「写真」アプリをタップ",
-        androidPath: "「フォト（Googleフォト）」または「ギャラリー」アプリをタップ",
-        note: "「ライブラリ」や「アルバム」から最近撮った写真を確認できます。"
+        tab: "settings",
+        q: "「充電中に待ち受け画面ではない画面が表示される」⇒スタンバイ機能を設定したい",
+        iosPath: "「設定」 ＞ 「スタンバイ」 ＞ 「スタンバイ」スイッチでオン／オフ切替",
+        androidPath: "「スタンバイ」は比較的新しいiPhoneの機能（充電中にロック状態で横向きにすると時計等を表示）",
+        point: "比較的新しいiPhoneのスタンバイ機能の挙動であることを説明する。",
+        note: ""
       },
       {
         no: 16,
-        tab: "other",
-        q: "アプリのアップデート（更新）をしたい",
-        iosPath: "「App Store」 ＞ 右上のプロフィールアイコン ＞ 下へスクロールして更新",
-        androidPath: "「Google Play ストア」 ＞ 右上のプロフィールアイコン ＞ 「アプリとデバイスの管理」",
-        note: "不具合の修正やセキュリティ維持のため、Wi-Fi接続時にまとめて更新するのがおすすめです。"
-      },
-      {
-        no: 991,
-        tab: "other",
-        q: "交通系ICカードをスマホに登録したい",
-        iosPath: "各交通系ICアプリ／Appleウォレットの案内に沿って確認",
-        androidPath: "各交通系ICアプリの案内に沿って確認",
-        note: "クレカ連携が必要になる場合があり、相談会だけで深追いしすぎない枠です。駅員や各社サポート窓口・公式案内への誘導も検討します。"
-      },
-      {
-        no: 992,
-        tab: "other",
-        q: "同じ画面が繰り返す・スマホの挙動がおかしい",
-        iosPath: "無理に操作せず、契約中の携帯電話会社窓口へ相談",
-        androidPath: "無理に操作せず、契約中の携帯電話会社窓口へ相談",
-        note: "悪質アプリや不具合の可能性があるため、その場で粘らず携帯会社窓口へ誘導します。"
-      },
-      {
-        no: 993,
-        tab: "other",
-        q: "知らないメール・不審な案内が届いた",
-        iosPath: "メールアプリで該当メールを削除／迷惑メールへ移動",
-        androidPath: "メールアプリで該当メールを削除／迷惑メールへ移動",
-        note: "開いただけでもURLや添付ファイル・ボタンは押さない、返信しない、迷ったら家族や窓口へ相談することを伝えます。"
-      },
-      {
-        no: 994,
-        tab: "other",
-        q: "入れたはずのアプリが見つからない・ホーム画面を整理したい",
-        iosPath: "ホーム画面中央を上から下へスワイプ ＞ 検索欄にアプリ名を入力",
-        androidPath: "画面を下から上へスワイプ（アプリ一覧） ＞ 上部検索欄にアプリ名を入力",
-        note: "削除ではなく別ページやフォルダに入っているだけのことが多いです。よく使うものはホーム画面へ戻すと探しやすくなります。"
-      },
-      {
-        no: 995,
         tab: "settings",
-        q: "キーボードがローマ字・英語になって日本語が打てない",
-        iosPath: "キーボード左下の「地球儀」マークをタップ／長押しして日本語を選択",
-        androidPath: "キーボード下部の「あa1」や「地球儀」マークをタップして切替",
-        note: "誤操作で切り替わっても元に戻せることを伝えると安心されます。"
+        q: "「いつでもすぐにスマホ上で天気予報を確認したい」⇒ウィジェットを配置したい",
+        iosPath: "ホーム画面の空きスペースを長押し ＞ 「編集」＞「ウィジェットを追加」＞ ウィジェットとサイズ／スタイルを選択＞「ウィジェットを追加」＞ 位置調整＞「完了」",
+        androidPath: "ホーム画面の空き場所を長押し ＞ 「ウィジェット」＞ 追加したいウィジェットを長押し＞ 位置調整して指を離す",
+        point: "アプリを開かずに情報や機能の一部を表示できる便利な機能であること、サイズ・表示内容の指定や後から移動・サイズ変更もできることを伝える。",
+        note: ""
       },
       {
-        no: 996,
-        tab: "other",
-        q: "反応しない・固まったアプリを終了（再起動）したい",
-        iosPath: "画面下から上へスワイプして少し止める（またはホームボタン2回） ＞ アプリを上にスワイプ",
-        androidPath: "アプリ履歴ボタン（または下から上へスワイプして少し止める） ＞ アプリを上にスワイプ",
-        note: "起動しすぎたアプリを閉じると動作が落ち着くことがあります。"
-      },
-      {
-        no: 997,
-        tab: "other",
-        q: "QRコードを読み取りたい",
-        iosPath: "「カメラ」アプリを起動 ＞ QRコードを映して出たリンクをタップ",
-        androidPath: "「カメラ」アプリ（またはGoogleレンズ等）を起動 ＞ QRコードを映してリンクをタップ",
-        note: "Androidは機種により標準カメラで読めない場合があるため、非対応機種は別の読み取り手段を確認します。"
-      },
-      {
-        no: 998,
+        no: 17,
         tab: "settings",
-        q: "ロック画面や画面全体が拡大されて戻らない",
-        iosPath: "画面を3本指でダブルタップ（または「設定 ＞ アクセシビリティ ＞ ズーム」をオフ）",
-        androidPath: "画面右側の「拡大アイコン」をタップ（または「設定 ＞ ユーザー補助 ＞ 拡大」をオフ）",
-        note: "誤操作で拡大状態になっても解除できるため、焦らず元の倍率に戻します。"
+        q: "「外出時、回線が遅くなったり『インターネット接続の承諾』が出る」⇒フリーWi-Fi自動接続を防ぎたい",
+        iosPath: "「コントロールセンター」 ＞ 「Wi-Fiアイコン」をタップしてオン／オフ切替（必要に応じて「設定」＞「Wi-Fi」も確認）",
+        androidPath: "「クイック設定パネル」 ＞ 「Wi-Fiアイコン」をタップしてオン／オフ切替",
+        point: "発生状況を一緒に確認する。この事例は地域や周辺店舗のフリーWi-Fi接続画面が原因。状況がすぐ分からなくても相談内容を読み解く姿勢を持つ。",
+        note: ""
+      },
+      {
+        no: 18,
+        tab: "settings",
+        q: "「マナーモードの設定の仕方が分からない」⇒マナーモードの設定方法を知りたい",
+        iosPath: "サイレントスイッチ（左側スライド：背面オレンジ＝マナーモードオン）／アクションボタン長押し／「コントロールセンター」等で切替",
+        androidPath: "音量ボタン押下時の音量バー上部アイコン（サイレント／バイブレーション／サウンド）や通知パネルのアイコンで切替",
+        point: "着信音・通知音・操作音を鳴らさない設定であること、バイブレーションの有無を選べる機種があること、公共交通機関や映画館など公共の場での利用を伝える。",
+        note: ""
+      },
+      {
+        no: 19,
+        tab: "settings",
+        q: "「スマホで動画を見るとリビングのスピーカーから音が出る」⇒Bluetooth自動接続を防ぎたい",
+        iosPath: "「コントロールセンター」 ＞ 「Bluetoothアイコン」をタップしてオン／オフ切替（不要な機器は「設定」＞「Bluetooth」から登録解除）",
+        androidPath: "「クイック設定パネル」 ＞ 「Bluetoothアイコン」をタップしてオン／オフ切替（不要な機器は「設定」＞「接続済みのデバイス」等から解除）",
+        point: "以前接続したBluetooth機器への自動接続が原因。今後使わない機器はBluetooth機器登録を削除する方法を伝えるとよい。",
+        note: ""
+      },
+      {
+        no: 20,
+        tab: "settings",
+        q: "「本体背面のライトの消し方が分からない」⇒ライトの操作方法を知りたい",
+        iosPath: "「コントロールセンター」 ＞ 「懐中電灯アイコン」をタップ（ロック画面左下の懐中電灯アイコン長押しでも操作可能）",
+        androidPath: "「クイック設定パネル」 ＞ 「懐中電灯アイコン」をタップ",
+        point: "iPhoneはロック画面左下の懐中電灯アイコン長押しでもオン／オフできることをあわせて伝えると便利。",
+        note: ""
+      },
+      {
+        no: 21,
+        tab: "settings",
+        q: "「AirDropでの画像の受け取り方が分からない」⇒AirDropの使い方を知りたい",
+        iosPath: "「コントロールセンター」 ＞ 「AirDrop」＞「すべての人（10分間のみ）」＞ 受信時に「受け入れる」をタップ（連絡先未登録は6桁コード入力が必要な場合あり）",
+        androidPath: "AirDropはApple（iPhone等）の機能（Androidはクイック共有など機種・OSの共有機能を確認）",
+        point: "「すべての人（10分間のみ）」は10分で自動オフになること、常時受け入れ状態のリスク、公共の場での誤送信防止に相手アイコン・名前を確認することを伝える。",
+        note: ""
+      },
+      {
+        no: 22,
+        tab: "settings",
+        q: "「スマホをポケットに入れていると気づかない間に電話をかけてしまう」⇒誤作動対策を知りたい",
+        iosPath: "持ち歩く際は画面をスリープ状態にする／「設定」＞「Face IDとパスコード」等で画面ロックを設定する",
+        androidPath: "持ち歩く際は画面をスリープ状態にする／「設定」＞「セキュリティ」等で画面ロックを設定する",
+        point: "誤発信は起こりやすいため「よく起こりうることなので安心してください」と寄り添い、スリープ習慣化を勧める。補助教材「16. スマホ紛失時の対応について」参照。",
+        note: ""
+      },
+      {
+        no: 23,
+        tab: "settings",
+        q: "「画面がすぐに暗くなってしまう」⇒自動スリープまでの時間を調整したい",
+        iosPath: "「設定」 ＞ 「画面表示と明るさ」 ＞ 「自動ロック」 ＞ 「30秒」から「3分」「5分」など長めに変更",
+        androidPath: "「設定」 ＞ 「ディスプレイ（または画面設定）」＞「画面消灯（スリープ）」＞「30秒」から「2分」「5分」など長めに変更",
+        point: "画面が暗くなるのは節電のためであり壊れているわけではないことを添える（※iPhoneで変更できないときは低電力モード（30秒固定）を先にオフにする）。",
+        note: ""
+      },
+      {
+        no: 24,
+        tab: "settings",
+        q: "「映画鑑賞中に通知・振動・画面点灯が気になる」⇒すべての通知や通信を一時的に遮断したい",
+        iosPath: "電源オフ：サイドボタン＋音量ボタン同時長押し＞「スワイプで電源オフ」／機内モード：「コントロールセンター」＞「飛行機アイコン」",
+        androidPath: "電源オフ：電源ボタン長押し＞「電源を切る」／機内モード：「クイック設定パネル」＞「飛行機アイコン」（※機種により異なる）",
+        point: "機内モードの意味（本来は航空機搭乗時などに無線接続を無効にする機能）を説明し、元に戻す方法や手軽な代案もあわせて伝える。",
+        note: ""
+      },
+      {
+        no: 25,
+        tab: "settings",
+        q: "「屋外だと画面が暗くて見えにくい」⇒自動で画面の明るさが調節されるように設定したい",
+        iosPath: "「設定」 ＞ 「アクセシビリティ」 ＞ 「画面表示とテキストサイズ」＞「明るさの自動調節」をオン",
+        androidPath: "「設定」 ＞ 「ディスプレイ」 ＞ 「明るさの自動調整」をオン（※機種により異なる）",
+        point: "明るさの自動調整オン状態で環境に合わせて手動調整すると、次回似た環境下で反映する学習機能を持つ機種がある。",
+        note: ""
+      },
+      {
+        no: 26,
+        tab: "settings",
+        q: "「ホーム画面のアプリアイコン上にある通知を消したい」⇒通知バッジ（通知ドット）を消す方法を知りたい",
+        iosPath: "「設定」 ＞ 「通知」 ＞ 対象アプリをタップ ＞ 「通知を許可」からオン／オフ切替",
+        androidPath: "「設定」 ＞ 「通知」 ＞ 対象アプリ名をタップ ＞ 「通知を許可」からオン／オフ切替",
+        point: "設定変更前にアプリ内の「お知らせ」欄等で未読通知の有無を確認する。再起動で解消した事例もあるが、今後のために通知設定方法も伝える。",
+        note: ""
+      },
+      {
+        no: 27,
+        tab: "settings",
+        q: "「ブラウザの検索履歴を消したい」",
+        iosPath: "Safari：「設定」＞「アプリ」＞「Safari」＞「履歴とWebサイトデータを消去」＞ 期間を選択＞「履歴を削除」",
+        androidPath: "Googleアプリ：「Googleアプリ」＞ 右上プロフィールアイコン＞「検索履歴」＞「削除」＞ 期間・アクティビティ選択＞「次へ」＞「削除」",
+        point: "検索履歴を見られたくない場合もあるため、相談者の個人情報に関わる部分は「見ない・操作しない」。",
+        note: ""
+      },
+      {
+        no: 28,
+        tab: "settings",
+        q: "「画面全体を保存したい」⇒レシピWebページなどを見返せるように保存したい",
+        iosPath: "物理ボタン：電源ボタン＋音量を上げるボタン同時押し（右上の完了アイコン等から保存）／仮想ホームボタン（AssistiveTouch）＞「スクリーンショット」",
+        androidPath: "物理ボタン：電源ボタン＋音量を下げるボタン同時押し／電源ボタン数秒長押し＞「スクリーンショット」（※機種により異なる）",
+        point: "ブックマーク保存が難しそうな場合の代用としてスクリーンショットを説明し、撮影した画像はフォトアプリから見られることを伝える。",
+        note: ""
+      },
+      {
+        no: 29,
+        tab: "settings",
+        q: "「写真やWebサイトなどを離れたところにいる人に見せたい」⇒情報を人と共有したい",
+        iosPath: "画像やWebページを開く ＞ 「共有」または「共有アイコン」＞ LINEやメッセージ等を選択 ＞ 相手に送信",
+        androidPath: "画像やWebページを開く ＞ 「共有」または「共有アイコン」＞ LINEやメッセージ等を選択 ＞ 相手に送信",
+        point: "「共有」を開くと転送手段が出るため汎用的であること、「共有アイコン」は「箱から矢印が飛び出ている」と言い換えると伝わりやすい。",
+        note: ""
+      },
+      {
+        no: 30,
+        tab: "settings",
+        q: "「スワイプとはなにか」⇒スワイプの意味を知りたい",
+        iosPath: "「画面をなぞること」「タッチしたまま指を移動させること」と説明",
+        androidPath: "「画面をなぞること」「タッチしたまま指を移動させること」と説明",
+        point: "「スーッと」などの擬音や、「埃を取るようになでる」「画面の端に指の腹を当てるとうまくいく」など身近な例で伝える。必修教材「3. スマートフォンの基本操作」参照。",
+        note: ""
+      },
+      {
+        no: 31,
+        tab: "settings",
+        q: "「起動しているアプリが反応しない・タップしても反応しない」⇒反応が遅いアプリを再起動したい",
+        iosPath: "ホームボタン有り：ホームボタン2回押して履歴から上にスワイプ／ホームボタン無し：画面下部から上にスワイプして少し止め、履歴から上にスワイプ",
+        androidPath: "アプリ履歴ボタン有り：履歴ボタンを押して対象アプリを上にスワイプ／ボタン無し：画面下部から上にスワイプして履歴から上にスワイプ",
+        point: "起動アプリが多いと重くなるためこまめな終了を案内。ホームボタン有りのiPhoneは強く押しすぎるとSiriが起動するため「カチカチ」と軽く素早く2回押すコツを伝える。",
+        note: ""
+      },
+      {
+        no: 32,
+        tab: "settings",
+        q: "「最初からやり直したい・画面を戻したい」⇒ホーム画面を表示したい",
+        iosPath: "ホームボタン有り：ホームボタンを1回押す／ホームボタン無し：画面下部から上にスワイプ",
+        androidPath: "ホームボタンや画面下部から上にスワイプなど機種に応じたホーム画面操作で戻る",
+        point: "説明に詰まっても焦らず相談者の話を聞く。必修教材「2. スマートフォンとは」参照。",
+        note: ""
+      },
+      {
+        no: 33,
+        tab: "settings",
+        q: "「スマホのロック画面が拡大されてロックを解除できない」⇒画面のズーム機能を解除したい",
+        iosPath: "解除：画面を指3本でダブルタップ／設定オフ：「設定」＞「アクセシビリティ」＞「ズーム」＞「ズーム機能」をオフ",
+        androidPath: "解除：画面右側の「拡大アイコン」をタップ／設定オフ：「設定」＞「ユーザー補助」＞「拡大」＞「拡大のショートカット」をオフ",
+        point: "落ち着いてWeb検索などで調べながらでも、一緒に解決しようとする姿勢を大切にする。",
+        note: ""
+      },
+      {
+        no: 34,
+        tab: "settings",
+        q: "「待ち受け画面の画像を孫の写真に設定したい」⇒ホーム画面の壁紙の設定方法を知りたい",
+        iosPath: "「設定」 ＞ 「壁紙」 ＞ 「＋新しい壁紙を追加」＞「写真」＞ 写真を選択＞「追加」",
+        androidPath: "「設定」 ＞ 「壁紙とスタイル」 ＞ 「その他の壁紙」＞「マイフォト」＞ 写真を選択＞「壁紙を設定」",
+        point: "忘れないよう復習時間を設けるとよい。カメラロール等の個人情報は「見ない・操作しない」。",
+        note: ""
+      },
+      {
+        no: 35,
+        tab: "settings",
+        q: "「バッテリーの消耗が早くなった気がする」⇒バッテリーの消耗を抑える方法を知りたい",
+        iosPath: "状態確認：「設定」＞「バッテリー」＞「バッテリーの状態」／消費アプリ確認：「設定」＞「バッテリー」からバックグラウンド動作制限等を検討",
+        androidPath: "状態確認：「設定」＞「バッテリー」等＞「バッテリー情報」等／消費アプリ確認：「設定」＞「バッテリー」＞「バッテリー使用量」から対策を検討",
+        point: "機種変更や修理に関連する相談はその場で回答せず、契約している携帯電話会社の電話窓口や店舗を案内する。",
+        note: ""
+      },
+      {
+        no: 36,
+        tab: "settings",
+        q: "「飲食店でのQRコード注文のしかたが知りたい」⇒QRコードの読み込み方法を知りたい",
+        iosPath: "「カメラ」アプリを起動 ＞ QRコードが画面に収まるようにかざす ＞ 表示されたリンク（URL）をタップ ＞ 画面の指示に従って注文",
+        androidPath: "カメラアプリ等でQRコードを読み取り表示されたリンク（URL）をタップ（※機種により標準カメラで読み込めない場合あり）",
+        point: "Androidは機種により標準カメラアプリで読み込めない場合があることを伝える。補助教材「15. Googleレンズ」の使い方参照。",
+        note: ""
+      },
+      {
+        no: 37,
+        tab: "settings",
+        q: "「入れていたはずのアプリが見当たらない・アプリアイコンが消えた」⇒インストール済みアプリを探す方法を知りたい",
+        iosPath: "ホーム画面中央付近を上から下へスワイプ ＞ 「検索」欄にアプリ名を入力 ＞ 一致したアプリをタップして起動",
+        androidPath: "ホーム画面下部または中央を下から上へスワイプしてアプリ一覧を表示 ＞ 上部「検索」欄にアプリ名を入力 ＞ タップして起動（※機種により異なる）",
+        point: "誤操作による削除・非表示やフォルダ・別画面への移動があり得る。検索で探し、よく使うアプリはフォルダに入れずホーム画面の見やすい位置へ配置すると探しやすい。",
+        note: ""
+      },
+      {
+        no: 38,
+        tab: "settings",
+        q: "「○○というアプリをダウンロードしたい」⇒アプリのインストール方法を知りたい",
+        iosPath: "「App Store」を起動 ＞ アプリを検索 ＞ 該当アプリの「入手」をタップ",
+        androidPath: "「Google Playストア」を起動 ＞ アプリを検索 ＞ 該当アプリの「インストール」をタップ",
+        point: "有料アプリや無料でも追加課金があるアプリに注意。令和7年12月の法施行により代替アプリマーケットプレイスの利用が可能となったが対応例は一例。補助教材「6. インターネット検索・アプリのインストール方法」参照。",
+        note: ""
+      },
+      {
+        no: 39,
+        tab: "settings",
+        q: "「過去にインストールしたことのあるアプリを再度使いたい」⇒アプリの再インストール方法を知りたい",
+        iosPath: "「App Store」を起動 ＞ アプリを検索 ＞ 該当アプリの「入手」または「雲アイコン」をタップ",
+        androidPath: "「Google Playストア」を起動 ＞ アプリを検索 ＞ 該当アプリの「インストール」をタップ",
+        point: "以前のデータが復元しない場合があることを伝え、必要に応じログイン情報での再ログインや問い合わせ先案内を行う。個人情報は「見ない・操作しない」。補助教材「6. インターネット検索・アプリのインストール方法」参照。",
+        note: ""
+      },
+      {
+        no: 40,
+        tab: "settings",
+        q: "「アプリが多いので整理したい」⇒不要なアプリを削除（アンインストール）したい",
+        iosPath: "ホーム画面で不要なアプリを長押し ＞ 「アプリを削除」＞ 確認画面で再度「アプリを削除」をタップ",
+        androidPath: "ホーム画面で不要なアプリを長押し ＞ 指を離さず画面上部「アンインストール」へ移動 ＞ 確認画面で「OK」をタップ（※機種により異なる）",
+        point: "削除しても後から再インストールできること、初期搭載アプリは削除できない場合があることを説明。長押しが短いとアイコンが震えないためゆっくり押し続けるよう声かけ。",
+        note: ""
+      },
+      {
+        no: 41,
+        tab: "settings",
+        q: "「アプリが多いので整理したい」⇒アプリを削除せずホーム画面を整理したい",
+        iosPath: "まとめ方：ホーム画面長押し＞「ホーム画面を編集」＞ アイコンが震えたら別のアプリの上に重ねてフォルダ作成＞右上の「完了」／外し方：フォルダを開き長押しして外へドラッグ＞「完了」",
+        androidPath: "まとめ方：ホーム画面でアプリを長押し＞別のアプリの上に重ねてフォルダ作成／外し方：フォルダを開きアプリを長押しして外へドラッグし指を離す",
+        point: "実画面でアイコンが震える様子を見せながら説明。わかりやすいフォルダ名変更も便利だが、まとめすぎると探しづらくなるためよく使うアプリはホーム画面に残すことも案内。",
+        note: ""
+      },
+      {
+        no: 42,
+        tab: "line",
+        q: "「LINEで誤字のまま送ってしまったので送った内容を編集したい」⇒LINEの送信を取り消したい",
+        iosPath: "自分が送ったメッセージの吹き出しを長押し ＞ 「送信取消」＞ 確認画面で再度「送信取消」をタップ",
+        androidPath: "自分が送ったメッセージの吹き出しを長押し ＞ 「送信取消」＞ 確認画面で再度「送信取消」をタップ",
+        point: "「送信取消」は送信後1時間以内で相手側のトークからも消せる（無料版では取消表示が残る）。「削除」は自分の画面のみから消す機能であることを伝える。",
+        note: ""
+      },
+      {
+        no: 43,
+        tab: "line",
+        q: "「LINE通話の使い方を知りたい」⇒LINEでの通話の方法を知りたい",
+        iosPath: "通話したい相手とのトーク画面を開く ＞ 右上の電話アイコンをタップ ＞ 「音声通話」をタップ",
+        androidPath: "通話したい相手とのトーク画面を開く ＞ 右上の電話アイコンをタップ ＞ 「音声通話」をタップ",
+        point: "通話中の機能（消音・スピーカー・ビデオ通話への切替え等）も伝える。必修教材「8. 『LINE』の使い方」参照。",
+        note: ""
+      },
+      {
+        no: 44,
+        tab: "line",
+        q: "「ビデオ通話のやり方が分からない」⇒LINEでのビデオ通話の方法を知りたい",
+        iosPath: "通話したい相手とのトーク画面を開く ＞ 右上の電話アイコンをタップ ＞ 「ビデオ通話」を選択",
+        androidPath: "通話したい相手とのトーク画面を開く ＞ 右上の電話アイコンをタップ ＞ 「ビデオ通話」を選択",
+        point: "通話画面の矢印ボタンでの内外カメラ切替えや、音声通話からのビデオ通話切替えもあわせて伝える。必修教材「8. 『LINE』の使い方」参照。",
+        note: ""
+      },
+      {
+        no: 45,
+        tab: "line",
+        q: "「LINE通話中に相手の声が途切れる」⇒消音の設定方法を知りたい",
+        iosPath: "LINE通話画面を表示 ＞ マイクアイコンをタップし赤色の斜線が付いたら設定完了",
+        androidPath: "LINE通話画面を表示 ＞ マイクアイコンをタップし赤色の斜線が付いたら設定完了",
+        point: "ミュート中も相手の声はこちらに聞こえることを説明。相手の声も聞こえないようにするには保留方法も案内。必修教材「8. 『LINE』の使い方」参照。",
+        note: ""
+      },
+      {
+        no: 46,
+        tab: "line",
+        q: "「LINEにて写真を送ろうとするが却下される」⇒カメラロールとアプリのアクセス許可を変更したい",
+        iosPath: "「設定」 ＞ 「アプリ」 ＞ 「LINE」＞「写真」＞「フルアクセス」をタップ",
+        androidPath: "「設定」 ＞ 「アプリ」 ＞ 「アプリをすべて表示」＞「LINE」＞「権限」＞「写真と動画」＞「常にすべて許可」をタップ（※機種により異なる）",
+        point: "相談内容だけでは原因が分からなかったため詳細を確認。どのようなエラー画面が出るか事象を確認することが大切。",
+        note: ""
+      },
+      {
+        no: 47,
+        tab: "line",
+        q: "「写真を一度にたくさん送りたい」⇒LINEのアルバム機能の使い方を知りたい",
+        iosPath: "対象トークルームを開く ＞ 「＝」＞「アルバム」＞「＋」＞ 写真や動画を選び「次へ」＞ アルバム名を入力＞「作成」",
+        androidPath: "対象トークルームを開く ＞ 「＝」＞「アルバム」＞「＋」＞ 写真や動画を選び「次へ」＞ アルバム名を入力＞「作成」",
+        point: "相談者の個人情報に関わる部分は「見ない・操作しない」。アルバム機能は保存期限がないことを伝える。",
+        note: ""
+      },
+      {
+        no: 48,
+        tab: "line",
+        q: "「LINEで送られてきた画像を保存したい」⇒画像のダウンロード方法を知りたい",
+        iosPath: "送られてきた画像をタップ ＞ 右下の「ダウンロードアイコン」をタップ",
+        androidPath: "送られてきた画像をタップ ＞ 右下の「ダウンロードアイコン」をタップ",
+        point: "保存方法だけでなく保存した画像の見方も説明。LINE画像は送られてから1週間ほどで消えることを「見たい番組を録画しておくのと似ている」と例えるとイメージしやすい。必修教材「8. 『LINE』の使い方」参照。",
+        note: ""
+      },
+      {
+        no: 49,
+        tab: "line",
+        q: "「LINEでつながりたい」⇒LINEの友だち追加の方法を知りたい",
+        iosPath: "直接会える場合：「LINE」＞「ホーム」＞右上人型アイコン＞「QRコード」で読込またはマイQR表示／会えない場合：「ホーム」＞人型アイコン＞「＋（招待）」＞「SMS」または「メール」＞「招待」",
+        androidPath: "直接会える場合：「LINE」＞「ホーム」＞右上人型アイコン＞「QRコード」で読込またはマイQR表示／会えない場合：「ホーム」＞人型アイコン＞「＋（招待）」＞「SMS」または「メール」＞「招待」",
+        point: "「招待」を送るには本体の連絡先に相手の電話番号やメールアドレスを事前登録する必要がある。必修教材「8. 『LINE』の使い方」参照。",
+        note: ""
+      },
+      {
+        no: 50,
+        tab: "line",
+        q: "「新しい通知が上に表示されるため開いていない連絡を無視してしまった」⇒トークの並べ替え機能を使いたい",
+        iosPath: "「トーク」画面を開き、左上の「トーク▼」をタップ ＞ 「未読メッセージ」をタップ",
+        androidPath: "「トーク」画面を開き、左上の「トーク▼」をタップ ＞ 「未読メッセージ」をタップ",
+        point: "未読メッセージを優先表示すると大事な連絡の見逃しを防げることを伝え、並び替え設定はいつでも変更できると案内して安心してもらう。",
+        note: ""
+      },
+      {
+        no: 51,
+        tab: "line",
+        q: "「公式LINEなどからの通知が多く困っている」⇒特定のLINEアカウントからの通知をオフにしたい",
+        iosPath: "通知を設定したいトークルームを開く ＞ 「＝」＞「通知オン／オフ」をタップ",
+        androidPath: "通知を設定したいトークルームを開く ＞ 「＝」＞「通知オン／オフ」をタップ",
+        point: "トーク一覧画面にミュートマークが表示されて通知オフの状態になっていることを一緒に確認するとよい。",
+        note: ""
+      },
+      {
+        no: 52,
+        tab: "line",
+        q: "「急病や怪我などで離れて暮らす家族と連絡がとれなくなったら不安」⇒家族見守りサービスを利用したい",
+        iosPath: "LINE見守りサービス（LINEで安否確認し返信がない場合等に登録連絡先へ通知）：見守りアカウントを友だち追加 ＞ 会員・近親者情報を登録 ＞ 定期連絡に「OK」返信",
+        androidPath: "LINE見守りサービス：見守りアカウントを友だち追加 ＞ 会員・近親者情報を登録 ＞ 定期連絡に「OK」返信",
+        point: "見守りサービスは無料だがグループ利用の「つながりサービス」は有料。本人や家族の電話番号登録が必要なためプライバシー観点から個人情報は取得せず本人登録を案内。",
+        note: ""
+      },
+      {
+        no: 53,
+        tab: "other",
+        q: "「Instagramで家族が投稿している写真を見たい」⇒フォロー／フォローリクエストの方法を知りたい",
+        iosPath: "「Instagram」＞ 対象のアカウントを検索 ＞ 「フォロー」をタップ（非公開アカウントはフォローリクエスト・承認が必要）",
+        androidPath: "「Instagram」＞ 対象のアカウントを検索 ＞ 「フォロー」をタップ（非公開アカウントはフォローリクエスト・承認が必要）",
+        point: "非公開設定で未フォローだった事例や、「投稿」「フォロー」「フォローリクエスト」などSNS特有の用語を噛み砕いて説明。写真閲覧が目的であれば閲覧方法に絞って案内。",
+        note: ""
+      },
+      {
+        no: 54,
+        tab: "other",
+        q: "「スマホの操作で困ったとき誰に聞いたらよいか分からない」⇒困ったときの相談先を知りたい",
+        iosPath: "契約している携帯電話会社の電話窓口・店舗の連絡先や周辺店舗を調べて案内、または自治体の相談会を紹介",
+        androidPath: "契約している携帯電話会社の電話窓口・店舗の連絡先や周辺店舗を調べて案内、または自治体の相談会を紹介",
+        point: "操作が苦手な方の気持ちに寄り添い、すぐ完璧に答えられなくても「一緒に解決方法を探す」姿勢を大切に。相談会の日程も案内。必修教材「4. 高齢の方への接し方」参照。",
+        note: ""
+      },
+      {
+        no: 55,
+        tab: "other",
+        q: "「知らないメールアドレスからメールが届いた」⇒不審なメールが届いた際の対応を知りたい",
+        iosPath: "身に覚えのないメールは開かず削除や迷惑メール報告・設定。万が一開いてもURLタップや添付ファイル展開をせず、指示に従わない",
+        androidPath: "身に覚えのないメールは開かず削除や迷惑メール報告・設定。万が一開いてもURLタップや添付ファイル展開をせず、指示に従わない",
+        point: "開いただけでは問題ないがURLを開くことが危険だと伝えて安心させる。「当選」「至急確認」など不安・興味をあおる内容は詐欺の可能性が高く、一人で判断せず家族やサポーターに相談するよう案内。必修教材「11. 安全・安心な使い方」参照。",
+        note: ""
+      },
+      {
+        no: 56,
+        tab: "other",
+        q: "「歩数計をダウンロードしたがカウントされない」⇒歩数計アプリの設定を見直したい",
+        iosPath: "「歩数計アプリ」を起動し、「ヘルスケア」との連携項目を探して連携を許可（※アプリにより異なる）",
+        androidPath: "「歩数計アプリ」を起動し、「ヘルスコネクト」との連携項目を探して連携を許可（※アプリにより異なる）",
+        point: "外出や持ち歩きが少ないと歩数自体がない場合があるため、一緒に少し歩いてカウントされる体験をしてみるのも有効。アプリごとの設定差に注意。",
+        note: ""
+      },
+      {
+        no: 57,
+        tab: "other",
+        q: "「スマートウォッチで睡眠データがスマホに連携されず困っている」⇒同期させる方法を知りたい",
+        iosPath: "スマホ側アプリを起動 ＞ 「デバイス」＞「同期」＞ アプリの指示に従って設定（※アプリにより異なる）",
+        androidPath: "スマホ側アプリを起動 ＞ 「デバイス」＞「同期」＞ アプリの指示に従って設定（※アプリにより異なる）",
+        point: "自動同期のメリット（都度同期不要等）とデメリット（バッテリー持ちが悪くなる可能性等）を伝え、オンにするかは相談者の意見を尊重する。",
+        note: ""
+      },
+      {
+        no: 58,
+        tab: "other",
+        q: "「定期的に『ストレージの空き容量がありません』という警告が出て不安」⇒空き容量確保・データ削除を知りたい",
+        iosPath: "不要アプリ削除：長押し＞「アプリを削除」／不要写真・動画削除：「写真」＞「ゴミ箱アイコン」＞「写真を削除」※完全削除は「最近削除した項目」＞「すべてのデバイスから削除」",
+        androidPath: "不要アプリ削除：長押し＞「アンインストール」へドラッグ＞「OK」／不要写真・動画削除：「写真アプリ」＞「ゴミ箱」＞「ゴミ箱に移動」※完全削除は「コレクション」＞「ゴミ箱」＞「完全に削除」",
+        point: "ゴミ箱に残っているケースが多いため完全削除も案内。個人情報は「見ない・操作しない」。誤削除リスクを避けその場で操作せずアドバイスに留めるか、携帯会社窓口・店舗へ誘導。補助教材「17. スマホの容量（ストレージ）について」参照。",
+        note: ""
+      },
+      {
+        no: 59,
+        tab: "other",
+        q: "「画面に繰り返し同じ画面が表示され正常に動作しない」⇒悪質なアプリが動作している可能性がある",
+        iosPath: "迂闊な操作によるデータ消去やウイルス感染等の危険があるため、携帯電話会社の窓口・店舗など適切な相談先へ誘導",
+        androidPath: "迂闊な操作によるデータ消去やウイルス感染等の危険があるため、携帯電話会社の窓口・店舗など適切な相談先へ誘導",
+        point: "相談者の不安に丁寧に寄り添い、サポーターで解決できること／できないことを切り分けて適切な窓口へ誘導。誤削除防止のためその場で操作せずアドバイスに留める。",
+        note: ""
+      },
+      {
+        no: 60,
+        tab: "other",
+        q: "「カレンダーアプリを使って予定の管理をしたい」⇒Googleカレンダーの使い方を知りたい",
+        iosPath: "作成：日付をタップ＞タイトル・日時設定＞「保存」／変更：予定をタップ＞右上の鉛筆アイコン＞変更＞「保存」／削除：予定をタップ＞「…」＞「削除」＞再度「削除」",
+        androidPath: "作成：日付をタップ＞タイトル・日時設定＞「保存」／変更：予定をタップ＞右上の鉛筆アイコン＞変更＞「保存」／削除：予定をタップ＞「…」＞「削除」＞再度「削除」",
+        point: "自分の端末を使って手本を見せるように操作を教えるとわかりやすい。",
+        note: ""
+      },
+      {
+        no: 61,
+        tab: "other",
+        q: "「YouTubeで広告が流れてきたらすべで見なくてはならないのか」⇒YouTube広告のスキップ方法を知りたい",
+        iosPath: "ビデオ広告開始後、一定時間経過で再生画面右下に表示される「スキップ」をタップ（※スキップ不可の広告もある）",
+        androidPath: "ビデオ広告開始後、一定時間経過で再生画面右下に表示される「スキップ」をタップ（※スキップ不可の広告もある）",
+        point: "YouTube Premium（有料）の紹介に留め、料金が発生するため登録の推奨はしない。補助教材「14. 『YouTube』アプリの使い方」参照。",
+        note: ""
+      },
+      {
+        no: 62,
+        tab: "other",
+        q: "「PayPayで知り合いに送金しようとすると『端末の認証を設定してください』と出る」⇒画面ロックを設定したい",
+        iosPath: "「設定」 ＞ 「Face ID（またはTouch ID）とパスコード」＞「パスコードをオンにする」＞ パスコードを設定",
+        androidPath: "「設定」 ＞ 「セキュリティとプライバシー」＞「デバイスのロック解除」＞「画面ロック」＞ PINやパスワードを設定",
+        point: "設定後に正しく動くか一緒に確認。送金等はトラブルにつながる恐れがあるため個人情報は「見ない・操作しない」。定期的なパスコード変更も案内。補助教材「16. スマホ紛失時の対応について」参照。",
+        note: ""
+      },
+      {
+        no: 63,
+        tab: "other",
+        q: "「はがきで送られてきた自宅の電気・ガス契約手続きをアプリで行いたい」⇒スマホでの登録手続きを知りたい",
+        iosPath: "持参したハガキのQRコードを読み取り、ハガキ記載のID・パスワードと相談者自身のメールアドレス・個人情報を入力して会員登録（可能な範囲でサポート）",
+        androidPath: "持参したハガキのQRコードを読み取り、ハガキ記載のID・パスワードと相談者自身のメールアドレス・個人情報を入力して会員登録（可能な範囲でサポート）",
+        point: "契約・設定は多種多様で必要な配慮・情報も異なることを伝え、相談者の個人情報に関わる部分は「見ない・操作しない」。",
+        note: ""
+      },
+      {
+        no: 64,
+        tab: "other",
+        q: "「サービスの登録方法を知りたい」⇒サービスの利用に必要な情報と操作を知りたい",
+        iosPath: "登録に必要なものを確認 ＞ Googleアカウントで登録できるサービスであれば、Googleアカウント情報を使って手続きできる旨を説明（可能な範囲でサポート）",
+        androidPath: "登録に必要なものを確認 ＞ Googleアカウントで登録できるサービスであれば、Googleアカウント情報を使って手続きできる旨を説明（可能な範囲でサポート）",
+        point: "アカウント・ID・パスワードの重要性と確認場所を伝え、メモに残す場合は個人情報として慎重に管理するよう案内。個人情報は「見ない・操作しない」。",
+        note: ""
+      },
+      {
+        no: 65,
+        tab: "other",
+        q: "「特定のアプリでの言語表示を他の言語にしたい」⇒特定のアプリで言語表示を変更したい",
+        iosPath: "対象アプリを起動 ＞ 「設定」等を確認し、言語表示の設定があれば変更",
+        androidPath: "対象アプリを起動 ＞ 「設定」等を確認し、言語表示の設定があれば変更",
+        point: "アプリ内のみの言語変更はそのアプリ以外に反映されない場合があること、アプリごとに言語変更の有無が異なることを伝える。",
+        note: ""
+      },
+      {
+        no: 66,
+        tab: "other",
+        q: "「アプリ上の地図の見方、目的地の探し方が分からない」⇒Googleマップの使い方を知りたい",
+        iosPath: "現在地：青い丸／目的地検索：上部「ここで検索」に住所や名称を入力＞目的地をタップ／経路検索：目的地で「経路」＞移動手段をタップ",
+        androidPath: "現在地：青い丸／目的地検索：上部「ここで検索」に住所や名称を入力＞目的地をタップ／経路検索：目的地で「経路」＞移動手段をタップ",
+        point: "徒歩・車・自転車選択後に「開始」でナビ機能を使えること、ナビ中はデータ通信（目安3〜6MB/時）が発生する場合があることを必要に応じて伝える。必修教材「7. 地図や電車の乗換案内アプリの使い方」参照。",
+        note: ""
+      },
+      {
+        no: 67,
+        tab: "other",
+        q: "「電車に乗るとき切符を買うのが手間。スマホでピッとしたい」⇒ICカードをスマホに登録したい",
+        iosPath: "交通系ICカードアプリをインストール ＞ アプリを起動し画面の案内に沿って登録（※カード登録や紐づけにクレカ登録等が必要になる場合あり）",
+        androidPath: "交通系ICカードアプリをインストール ＞ アプリを起動し画面の案内に沿って登録（※カード登録や紐づけにクレカ登録等が必要になる場合あり）",
+        point: "原則、各交通系ICのサポート窓口やHP案内に留める。チャージ方法は相談者に決めてもらい、ICカード発行や対面案内ができる駅員への相談も安心につながる。",
+        note: ""
+      },
+      {
+        no: 68,
+        tab: "other",
+        q: "「タクシーを呼びたい」⇒タクシーアプリの使い方を知りたい",
+        iosPath: "タクシーアプリをインストール ＞ 初期設定 ＞ 乗車場所・目的地入力方法やキャンセル方法等を案内",
+        androidPath: "タクシーアプリをインストール ＞ 初期設定 ＞ 乗車場所・目的地入力方法やキャンセル方法等を案内",
+        point: "電話番号やクレカ登録が必要になる場合があるため本人に登録してもらうか追って登録してもらい、個人情報は「見ない・操作しない」。誤配車時は落ち着いてキャンセル方法を伝える。補助教材「2. タクシーアプリ『GO』の使い方」参照。",
+        note: ""
+      },
+      {
+        no: 69,
+        tab: "other",
+        q: "「スマホ内の資料を印刷したい」",
+        iosPath: "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷",
+        androidPath: "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷",
+        point: "使用しているPCやネットワークプリントのアプリによって操作方法が異なるため、相談者の状況をよく聞いて対応する。",
+        note: ""
       },
       {
         no: 999,
@@ -537,6 +1085,7 @@
         q: "マイナアプリがバージョンUPで使えない",
         iosPath: "「設定」 ＞ 「アプリ」 ＞ 通常使うブラウザを Safari または Chrome に変更",
         androidPath: "「設定」 ＞ 「アプリ」 ＞ 通常使うブラウザを Chrome に変更",
+        point: "再インストールは不要。ブラウザ切替で通るか先に確認する。",
         note: "※マイナアプリの再インストールは不要です。"
       }
     ];
@@ -544,23 +1093,19 @@
     let currentTab = "settings";
     let currentOsMode = "auto";
     let detectedOs = "ios";
+    let searchQuery = "";
+    let drillMode = false;
+    const revealedSet = new Set();
 
     function detectDeviceOs() {
       const ua = navigator.userAgent || "";
-      if (/iPhone|iPad|iPod/i.test(ua)) {
-        return "ios";
-      }
-      if (/Android/i.test(ua)) {
-        return "android";
-      }
+      if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+      if (/Android/i.test(ua)) return "android";
       return "ios";
     }
 
     function getEffectiveOs() {
-      if (currentOsMode === "auto") {
-        return detectedOs;
-      }
-      return currentOsMode;
+      return currentOsMode === "auto" ? detectedOs : currentOsMode;
     }
 
     function updateBadge() {
@@ -568,7 +1113,6 @@
       const ua = navigator.userAgent || "";
       const isActualIos = /iPhone|iPad|iPod/i.test(ua);
       const isActualAndroid = /Android/i.test(ua);
-
       badge.classList.remove("ios", "android");
 
       if (currentOsMode === "auto") {
@@ -593,6 +1137,20 @@
       }
     }
 
+    function toggleDrillMode() {
+      drillMode = !drillMode;
+      revealedSet.clear();
+      const btn = document.getElementById("drillToggleBtn");
+      btn.textContent = drillMode ? "答え隠し：ON" : "答え隠し：OFF";
+      btn.classList.toggle("active", drillMode);
+      renderList();
+    }
+
+    function revealAnswer(no) {
+      revealedSet.add(no);
+      renderList(no);
+    }
+
     function selectOs(mode) {
       currentOsMode = mode;
       document.querySelectorAll(".pill-btn").forEach((btn) => {
@@ -610,36 +1168,95 @@
       renderList();
     }
 
-    function renderPathHtml(item) {
-      if (currentOsMode === "both") {
+    function handleSearchInput() {
+      const input = document.getElementById("searchInput");
+      searchQuery = (input.value || "").trim().toLowerCase();
+      renderList();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      searchQuery = "";
+      renderList();
+    }
+
+    function matchesQuery(item, q) {
+      if (!q) return true;
+      const hay = [
+        String(item.no),
+        item.q,
+        item.iosPath,
+        item.androidPath,
+        item.point || "",
+        item.note || ""
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    function renderAnswerBody(item) {
+      const isHidden = drillMode && !revealedSet.has(item.no);
+      if (isHidden) {
         return `
-          <div class="path-box">
-            <span class="path-label">iPhone 行き先</span>
-            ${item.iosPath}
-          </div>
-          <div class="path-box">
-            <span class="path-label">Android 行き先</span>
-            ${item.androidPath}
+          <div class="mask-box">
+            <button type="button" class="reveal-btn" onclick="revealAnswer(${item.no})">
+              答えを表示
+            </button>
           </div>
         `;
       }
-      const eff = getEffectiveOs();
-      const label = eff === "android" ? "Android 行き先" : "iPhone 行き先";
-      const pathText = eff === "android" ? item.androidPath : item.iosPath;
-      return `
-        <div class="path-box">
-          <span class="path-label">${label}</span>
-          ${pathText}
-        </div>
-      `;
+
+      const pathHtml =
+        currentOsMode === "both"
+          ? `
+            <div class="path-box">
+              <span class="path-label">iPhone 行き先</span>
+              ${item.iosPath}
+            </div>
+            <div class="path-box">
+              <span class="path-label">Android 行き先</span>
+              ${item.androidPath}
+            </div>
+          `
+          : (() => {
+              const eff = getEffectiveOs();
+              const label = eff === "android" ? "Android 行き先" : "iPhone 行き先";
+              const pathText = eff === "android" ? item.androidPath : item.iosPath;
+              return `
+                <div class="path-box">
+                  <span class="path-label">${label}</span>
+                  ${pathText}
+                </div>
+              `;
+            })();
+
+      const pointHtml = item.point
+        ? `<div class="point-box"><span class="point-label">対応のポイント</span>${item.point}</div>`
+        : "";
+
+      const noteHtml = item.note
+        ? `<div class="note-text">${item.note}</div>`
+        : "";
+
+      return `${pathHtml}${pointHtml}${noteHtml}`;
     }
 
     function renderList(openNo = null) {
       const container = document.getElementById("listContainer");
       const countLabel = document.getElementById("countLabel");
-      const filtered = QA_DATA.filter((item) => item.tab === currentTab);
 
-      countLabel.textContent = `${filtered.length}件表示`;
+      const filtered = searchQuery
+        ? QA_DATA.filter((item) => matchesQuery(item, searchQuery))
+        : QA_DATA.filter((item) => item.tab === currentTab);
+
+      countLabel.textContent = searchQuery
+        ? `検索結果：${filtered.length}件`
+        : `${filtered.length}件表示`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-msg">該当する項目がありません。</div>`;
+        return;
+      }
 
       container.innerHTML = filtered
         .map((item) => {
@@ -651,8 +1268,7 @@
                 <span class="chevron">▼</span>
               </summary>
               <div class="qa-body">
-                ${renderPathHtml(item)}
-                <div class="note-text">${item.note}</div>
+                ${renderAnswerBody(item)}
               </div>
             </details>
           `;
@@ -663,9 +1279,7 @@
     function handleExclusiveOpen(targetDetails) {
       if (!targetDetails.open) return;
       document.querySelectorAll("details.qa-item").forEach((el) => {
-        if (el !== targetDetails) {
-          el.open = false;
-        }
+        if (el !== targetDetails) el.open = false;
       });
     }
 
@@ -673,6 +1287,7 @@
       const target = QA_DATA.find((item) => item.no === no);
       if (!target) return;
 
+      clearSearch();
       if (currentTab !== target.tab) {
         currentTab = target.tab;
         document.querySelectorAll(".tab-btn").forEach((btn) => {
