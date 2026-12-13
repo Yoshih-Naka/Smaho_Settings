@@ -1,10 +1,11 @@
+<!-- 2026 Ver.7.3 | スマホ設定・行き先ナビ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>スマホ設定・行き先ナビ</title>
-  <!-- Google tag (gtag.js) -->
+  <title>スマホ設定・行き先ナビ Ver.7.3</title>
+  <!-- 2026 Ver.7.3 | Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3CS9QK7HHZ"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -72,10 +73,25 @@
       margin-bottom: 8px;
     }
 
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     h1 {
       margin: 0;
       font-size: 1.08rem;
       font-weight: 800;
+    }
+
+    .ver-big {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+      line-height: 1.1;
     }
 
     .device-badge {
@@ -143,7 +159,7 @@
       background: var(--drill-bg);
       color: var(--drill-text);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
@@ -397,10 +413,14 @@
   </style>
 </head>
 <body>
+  <!-- 2026 Ver.7.3 | 相談会現場＋自問自答ドリル用ナビ -->
   <div class="app">
     <div class="header-card">
       <div class="title-row">
-        <h1>スマホ設定・行き先ナビ</h1>
+        <div class="title-group">
+          <h1>スマホ設定・行き先ナビ</h1>
+          <span class="ver-big">Ver.7.3</span>
+        </div>
         <span id="deviceBadge" class="device-badge">確認中</span>
       </div>
 
@@ -413,7 +433,7 @@
       </div>
 
       <div class="sub-bar">
-        <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">答え隠し：OFF</button>
+        <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">相談会訓練モード 答え off</button>
       </div>
 
       <div class="tabs">
@@ -456,7 +476,7 @@
   </div>
 
   <script>
-    // 出典：TOKYOスマホサポーター【事例集】「サポーターズエピソード」Ver7.0（No.1〜69）＋ No.999
+    // 2026 Ver.7.3 | 出典：TOKYOスマホサポーター【事例集】「サポーターズエピソード」Ver7.0（No.1〜69）＋ No.999
     const QA_DATA = [
       {
         no: 1,
@@ -706,7 +726,7 @@
         tab: "settings",
         q: "「画面全体を保存したい」⇒レシピWebページなどを見返せるように保存したい",
         iosPath: "物理ボタン：電源ボタン＋音量を上げるボタン同時押し（右上の完了アイコン等から保存）／仮想ホームボタン（AssistiveTouch）＞「スクリーンショット」",
-        androidPath: "物理ボタン：電源ボタン＋音量を下げるボタン同時押し／電源ボタン数秒長押し＞「スクリーンショット」（※機種により異なる）",
+        androidPath: "物理ボタン：電源ボタン＋音量を下げて押す／電源ボタン数秒長押し＞「スクリーンショット」（※機種により異なる）",
         point: "ブックマーク保存が難しそうな場合の代用としてスクリーンショットを説明し、撮影した画像はフォトアプリから見られることを伝える。",
         note: ""
       },
@@ -1137,12 +1157,18 @@
       }
     }
 
+    function syncDrillButton() {
+      const btn = document.getElementById("drillToggleBtn");
+      btn.textContent = drillMode
+        ? "相談会訓練モード 答え on"
+        : "相談会訓練モード 答え off";
+      btn.classList.toggle("active", drillMode);
+    }
+
     function toggleDrillMode() {
       drillMode = !drillMode;
       revealedSet.clear();
-      const btn = document.getElementById("drillToggleBtn");
-      btn.textContent = drillMode ? "答え隠し：ON" : "答え隠し：OFF";
-      btn.classList.toggle("active", drillMode);
+      syncDrillButton();
       renderList();
     }
 
@@ -1309,9 +1335,11 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       detectedOs = detectDeviceOs();
+      syncDrillButton();
       updateBadge();
       renderList();
     });
   </script>
 </body>
 </html>
+```[cite: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
