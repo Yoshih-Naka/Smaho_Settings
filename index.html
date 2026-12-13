@@ -1,11 +1,11 @@
-<!-- 2026 Ver.7.3 | スマホ設定・行き先ナビ -->
+<!-- 2026 Ver.7.4 | スマホ設定・行き先ナビ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>スマホ設定・行き先ナビ Ver.7.3</title>
-  <!-- 2026 Ver.7.3 | Google tag (gtag.js) -->
+  <title>スマホ設定・行き先ナビ Ver.7.4</title>
+  <!-- 2026 Ver.7.4 | Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3CS9QK7HHZ"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -413,13 +413,13 @@
   </style>
 </head>
 <body>
-  <!-- 2026 Ver.7.3 | 相談会現場＋自問自答ドリル用ナビ -->
+  <!-- 2026 Ver.7.4 | 相談会現場＋自問自答ドリル用ナビ -->
   <div class="app">
     <div class="header-card">
       <div class="title-row">
         <div class="title-group">
           <h1>スマホ設定・行き先ナビ</h1>
-          <span class="ver-big">Ver.7.3</span>
+          <span class="ver-big">Ver.7.4</span>
         </div>
         <span id="deviceBadge" class="device-badge">確認中</span>
       </div>
@@ -433,7 +433,7 @@
       </div>
 
       <div class="sub-bar">
-        <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">相談会訓練モード 答え off</button>
+        <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">相談会訓練モード 答表示 ＯＮ／ＯＦＦ</button>
       </div>
 
       <div class="tabs">
@@ -463,6 +463,7 @@
           <button type="button" class="quick-btn" onclick="jumpToItem(36)">QRコード読み込み</button>
           <button type="button" class="quick-btn" onclick="jumpToItem(42)">LINE送信取消</button>
           <button type="button" class="quick-btn" onclick="jumpToItem(55)">不審なメール</button>
+          <button type="button" class="quick-btn" onclick="jumpToItem(998)">マイナ読取（基本設定）</button>
           <button type="button" class="quick-btn" onclick="jumpToItem(999)">マイナアプリが使えない</button>
         </div>
       </div>
@@ -476,7 +477,7 @@
   </div>
 
   <script>
-    // 2026 Ver.7.3 | 出典：TOKYOスマホサポーター【事例集】「サポーターズエピソード」Ver7.0（No.1〜69）＋ No.999
+    // 2026 Ver.7.4 | 出典：TOKYOスマホサポーター【事例集】「サポーターズエピソード」Ver7.0（No.1〜69）＋ No.994〜999
     const QA_DATA = [
       {
         no: 1,
@@ -1100,6 +1101,51 @@
         note: ""
       },
       {
+        no: 998,
+        tab: "settings",
+        q: "マイナンバーカードが読み取れない（基本設定）",
+        iosPath: "iPhone 7以降は全機種NFC機能搭載（基本は設定不要。ケースや磁器・電波干渉、読み取り位置・向きを確認）",
+        androidPath: "①Pixel系・標準系：設定 ＞ 接続済みのデバイス ＞ 接続の設定（または接続の詳細設定）＞ NFCのON/OFF確認 ／ ②AQUOS系：設定 ＞ 接続済みのデバイス ＞ 接続の設定（または接続設定＞接続の詳細設定）＞ NFC／おサイフケータイ（またはNFC/おサイフケータイ 設定） ／ ③Xperia系：設定 ＞ 機器接続 ＞ 接続の設定（または接続設定）＞ NFC/おサイフケータイ 設定（またはNFC） ／ ④Galaxy系：設定 ＞ 接続 ＞ NFCと非接触決済（またはNFCおよび非接触決済／NFC/おサイフケータイ 設定） ※画面右上部から下部へスワイプし、クイック設定のNFCも点検",
+        point: "Androidは機種・OSで経路が異なるため「設定」上部検索窓で「NFC」「おサイフ」検索も有効。iPhoneは7以降NFC搭載。",
+        note: ""
+      },
+      {
+        no: 997,
+        tab: "settings",
+        q: "マイナンバーカードが読み取れない（読み取り環境と位置）",
+        iosPath: "スマホケースを外し、NFC位置（iPhoneはレンズ横）を再確認 ※金属製の机は避けるのが望ましい",
+        androidPath: "スマホケースを外し、NFC位置（Androidはレンズ横または本体中央）を再確認 ※金属製の机は避けるのが望ましい",
+        point: "ケースを外して、NFC/FeliCaマークを相談者と確認するとよい。金属机や厚手・磁性ケースは読み取り不良の原因になりやすい。",
+        note: ""
+      },
+      {
+        no: 996,
+        tab: "settings",
+        q: "マイナンバーカードが読み取れない（カードのセットの仕方➀）",
+        iosPath: "スマホ本体の裏とマイナンバーカードの裏を合わせる → マイナカードを裏返してスマホを置き読み取り",
+        androidPath: "スマホ本体の裏とマイナンバーカードの裏を合わせる → マイナカードを裏返してスマホを置き読み取り",
+        point: "相談会場での個人情報の保護、マスク（目隠し・裏返し）にもつながります。",
+        note: ""
+      },
+      {
+        no: 995,
+        tab: "settings",
+        q: "マイナンバーカードが読み取れない（カードのセットの仕方➁）",
+        iosPath: "iPhoneはレンズ横にカードと本体が垂直になるようセットする",
+        androidPath: "Androidはレンズ横に本体と垂直になるようにセットする、もしくはスマホ本体と並行に置く",
+        point: "カードの裏表・上下・スライド位置により反応する場合があるので、No.996もあわせて確認。",
+        note: ""
+      },
+      {
+        no: 994,
+        tab: "settings",
+        q: "マイナンバーカードが読み取れない（推奨ブラウザに変更）",
+        iosPath: "設定 ＞ アプリ ＞ 通常使うソフト ＞ ブラウザ ／ iPhoneはSafariまたはChromeに一時的な強制変更をする",
+        androidPath: "設定 ＞ アプリ ＞ 通常使うソフト ＞ ブラウザ ／ AndroidはChromeに一時的な強制変更をする",
+        point: "外部ブラウザや独自ブラウザで引っかかるケースがあるため、一時的に推奨ブラウザへ切り替えて再試行。",
+        note: ""
+      },
+      {
         no: 999,
         tab: "other",
         q: "マイナアプリがバージョンUPで使えない",
@@ -1160,8 +1206,8 @@
     function syncDrillButton() {
       const btn = document.getElementById("drillToggleBtn");
       btn.textContent = drillMode
-        ? "相談会訓練モード 答え on"
-        : "相談会訓練モード 答え off";
+        ? "相談会訓練モード 答表示 ＯＮ"
+        : "相談会訓練モード 答表示 ＯＮ／ＯＦＦ";
       btn.classList.toggle("active", drillMode);
     }
 
@@ -1342,4 +1388,3 @@
   </script>
 </body>
 </html>
-
