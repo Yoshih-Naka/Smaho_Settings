@@ -67,7 +67,7 @@
 
     .title-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
@@ -92,6 +92,17 @@
       color: var(--primary);
       letter-spacing: 0.02em;
       line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .ver-date {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin-top: 2px;
     }
 
     .device-badge {
@@ -198,17 +209,20 @@
 
     .search-row {
       display: flex;
+      align-items: center;
       gap: 6px;
       margin-bottom: 10px;
+      width: 100%;
     }
 
     .search-input {
       flex: 1;
       min-width: 0;
+      height: 42px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.84rem;
+      padding: 0 10px;
+      font-size: 16px; /* iPhoneタップ時の勝手な画面拡大を防ぐ */
       color: var(--text);
       background: #fff;
     }
@@ -218,16 +232,34 @@
       border-color: var(--primary);
     }
 
+    .clear-btn,
+    .search-btn {
+      flex-shrink: 0;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .clear-btn {
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--muted);
-      border-radius: 10px;
       padding: 0 10px;
-      font-size: 0.78rem;
       font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+    }
+
+    .search-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 0 14px;
+    }
+
+    .search-btn:active {
+      opacity: 0.85;
     }
 
     .quick-section {
@@ -307,6 +339,8 @@
 
     .qa-q {
       flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .qa-no {
@@ -316,6 +350,7 @@
     }
 
     .chevron {
+      flex-shrink: 0;
       font-size: 0.76rem;
       color: var(--muted);
       transition: transform 0.2s;
@@ -360,8 +395,11 @@
       color: var(--goal-text);
       font-weight: 800;
       font-size: 0.84rem;
-      overflow-x: auto;
-      white-space: nowrap;
+      line-height: 1.5;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      overflow-x: visible;
     }
 
     .path-label {
@@ -372,23 +410,25 @@
       opacity: 0.85;
     }
 
-    /* 対応ポイント：小さい文字＋横スクロール対応 */
+    /* 対応ポイント：折り返し表示対応 */
     .point-box {
       margin-top: 7px;
-      padding: 6px 9px;
+      padding: 7px 9px;
       border-radius: 8px;
       background: var(--point-bg);
       border: 1px solid var(--point-border);
-      font-size: 0.68rem;
-      line-height: 1.35;
+      font-size: 0.74rem;
+      line-height: 1.5;
       color: var(--text);
-      overflow-x: auto;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      overflow-x: visible;
     }
 
     .point-label {
       display: inline-block;
-      font-size: 0.64rem;
+      font-size: 0.68rem;
       font-weight: 800;
       color: var(--muted);
       margin-right: 6px;
@@ -398,6 +438,7 @@
       margin-top: 6px;
       font-size: 0.74rem;
       color: var(--muted);
+      overflow-wrap: anywhere;
     }
 
     .empty-msg {
@@ -419,7 +460,7 @@
       <div class="title-row">
         <div class="title-group">
           <h1>スマホ設定・行き先ナビ</h1>
-          <span class="ver-big">Ver.7.5</span>
+          <span class="ver-big">Ver.7.5<br><span class="ver-date">更新: 2026.12.18</span></span>
         </div>
         <span id="deviceBadge" class="device-badge">確認中</span>
       </div>
@@ -443,14 +484,18 @@
       </div>
 
       <div class="search-row">
+        <button type="button" class="clear-btn" onclick="clearSearch()">クリア</button>
         <input
           id="searchInput"
           type="search"
           class="search-input"
-          placeholder="キーワード・番号・ポイントで検索"
-          oninput="handleSearchInput()"
+          placeholder="番号・キーワード検索"
+          enterkeyhint="search"
+          oninput="handleSearchClearSync()"
+          onsearch="runSearch()"
+          onkeydown="handleSearchKeydown(event)"
         />
-        <button type="button" class="clear-btn" onclick="clearSearch()">クリア</button>
+        <button type="button" class="search-btn" onclick="runSearch()">検索</button>
       </div>
 
       <div class="quick-section">
@@ -479,7 +524,7 @@
   </div>
 
   <script>
-    // 2026 Ver.7.5 | 出典：TOKYOスマホサポーター【事例集】「サポーターズエピソード」Ver7.0（No.1〜69）＋ No.981〜999
+    // 2026 Ver.7.5 | 出典：TOKYOスマホサポーター【事例集】「サポーターズエピソード」Ver7.0（No.1〜69）＋ No.980〜999
     const QA_DATA = [
       {
         no: 1,
@@ -1024,7 +1069,7 @@
       {
         no: 61,
         tab: "other",
-        q: "「YouTubeで広告が流れてきたらすべで見なくてはならないのか」⇒YouTube広告のスキップ方法を知りたい",
+        q: "「YouTubeで広告が流れてきたらすべて見なくてはならないのか」⇒YouTube広告のスキップ方法を知りたい",
         iosPath: "ビデオ広告開始後、一定時間経過で再生画面右下に表示される「スキップ」をタップ（※スキップ不可の広告もある）",
         androidPath: "ビデオ広告開始後、一定時間経過で再生画面右下に表示される「スキップ」をタップ（※スキップ不可の広告もある）",
         point: "YouTube Premium（有料）の紹介に留め、料金が発生するため登録の推奨はしない。補助教材「14. 『YouTube』アプリの使い方」参照。",
@@ -1272,6 +1317,15 @@
         androidPath: "メモ作成 → 「設定」＞「セキュリティとプライバシー」＞「画面ロック」＞PIN（4〜6桁）設定 → 解除訓練×5回 → 帰宅後メモ複数作成＆親族共有",
         point: "「家に鍵をかけて出てきましたよね？」と例示し、近年の情報漏洩・セキュリティ事故に触れてスマホにも鍵をかけるよう納得してもらう。指紋は避け、ATMと親和性の高い4〜6桁PINを推奨。顔認証は時間がかかり、極端に顔の縁をカメラで周回しないと進行が止まってやり直しになる点に注意。メモを最初に作る（登録後の後追いは禁止）→端末ロック解除訓練×5回を行い褒める→自宅に紙のメモを複数作る→会場を出たら親族に電話して設定したPINを書き取りしてもらい万一に備える。",
         note: "※端末ロック（PIN・パスコード）は設定後も削除しない運用を徹底。"
+      },
+      {
+        no: 980,
+        tab: "settings",
+        q: "[東京アプリ生活応援事業 ～2027.4.1] 高齢者の方は暗証番号入力欄で指(手)が止まり画面とにらめっこが多い",
+        iosPath: "コードを入力する四角のマス目の一番左をポン(タップ)すると → 画面の下からキーボードが出現する仕組みを最初にガイドする",
+        androidPath: "コードを入力する四角のマス目の一番左をポン(タップ)すると → 画面の下からキーボードが出現する仕組みを最初にガイドする",
+        point: "",
+        note: "※郵便番号をペンで枠の中に記入する要領との親和性を事前に伝えるとよい"
       }
     ];
 
@@ -1359,10 +1413,26 @@
       renderList();
     }
 
-    function handleSearchInput() {
+    function runSearch() {
       const input = document.getElementById("searchInput");
       searchQuery = (input.value || "").trim().toLowerCase();
       renderList();
+      if (searchQuery) input.blur();
+    }
+
+    function handleSearchKeydown(event) {
+      if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        runSearch();
+      }
+    }
+
+    function handleSearchClearSync() {
+      const input = document.getElementById("searchInput");
+      if (!input.value && searchQuery) {
+        searchQuery = "";
+        renderList();
+      }
     }
 
     function clearSearch() {
@@ -1453,7 +1523,7 @@
         .map((item) => {
           const isOpen = openNo === item.no ? "open" : "";
           return `
-            <details id="qa-${item.no}" class="qa-item" ${isOpen} onchange="handleExclusiveOpen(this)">
+            <details id="qa-${item.no}" class="qa-item" ${isOpen} ontoggle="handleExclusiveOpen(this)">
               <summary class="qa-summary">
                 <span class="qa-q"><span class="qa-no">No.${item.no}</span>${item.q}</span>
                 <span class="chevron">▼</span>
