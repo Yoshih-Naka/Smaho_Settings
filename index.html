@@ -1,11 +1,20 @@
-<!-- 2026 Ver.7.5 | スマホ設定・行き先ナビ（API連携・管理機能版） -->
+<!-- 2026 Ver.7.6 | スマホ設定・行き先ナビ（2026.12.20 改定） -->
+<!--
+  【Ver.7.6 改修履歴 (2026.12.20)】
+  - 更新日表記を「2026.12.20 ※予告なく内容は改定します」に修正
+  - 下段セクション名を「改修提案・不具合(誤字など含む)の修正依頼」に変更
+  - 管理者ボタン・トークン入力欄を撤去し、投稿欄の隠しコマンド（/ 有効期限2時間で管理モード昇格に変更
+  - 管理者機能に緊急表示停止（全停止／解除の2択）と個別削除（DELETE・確認ダイアログ付き）を追加
+  - 投稿時刻（UTC）を秒2桁（YYYY-MM-DDTHH:MM:SSZ）に整形表示
+  - QAデータは Ver.7.5 から変更なし
+-->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>スマホ設定・行き先ナビ Ver.7.5 (2026.12.19)</title>
-  <!-- 2026 Ver.7.5 | Google tag (gtag.js) -->
+  <title>スマホ設定・行き先ナビ Ver.7.6 (2026.12.20)</title>
+  <!-- 2026 Ver.7.6 | Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-3CS9QK7HHZ"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -676,12 +685,12 @@
       font-size: 0.76rem;
     }
 
-    .admin-panel {
-      margin-top: 14px;
-      padding: 12px;
+    .admin-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
       border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
     }
 
     .admin-controls {
@@ -707,6 +716,12 @@
       color: #991b1b;
       background: #fef2f2;
     }
+
+    .mini-btn.emergency-on {
+      border-color: #991b1b;
+      color: #fff;
+      background: #b91c1c;
+    }
   </style>
 </head>
 <body>
@@ -715,7 +730,7 @@
       <div class="title-row">
         <div class="title-group">
           <h1>スマホ設定・行き先ナビ</h1>
-          <span class="ver-big">Ver.7.5<br><span class="ver-date">更新: 2026.12.19※予告なく内容は改定します</span></span>
+          <span class="ver-big">Ver.7.6<br><span class="ver-date">更新: 2026.12.20 ※予告なく内容は改定します</span></span>
         </div>
         <span id="deviceBadge" class="device-badge">確認中</span>
       </div>
@@ -777,10 +792,9 @@
 
     <div id="listContainer" class="list-wrap"></div>
 
-    <section class="feedback-card" aria-label="匿名フィードバック">
+    <section class="feedback-card" aria-label="改修提案・不具合(誤字など含む)の修正依頼">
       <div class="feedback-head">
-        <h2>匿名フィードバック（目安箱）</h2>
-        <button type="button" class="mini-btn" onclick="toggleAdminPanel()">管理モード</button>
+        <h2>改修提案・不具合(誤字など含む)の修正依頼</h2>
       </div>
 
       <form id="feedbackForm">
@@ -796,7 +810,7 @@
           <select id="fbCategory" name="category" required>
             <option value="操作">操作</option>
             <option value="案内・説明">案内・説明</option>
-            <option value="不具合・要望">不具合・要望</option>
+            <option value="不具合・要望・誤字修正など">不具合・要望</option>
           </select>
         </div>
         <div class="fb-row">
@@ -808,7 +822,7 @@
               rows="3"
               maxlength="2000"
               required
-              placeholder="例: No.980の手順で、Androidの画面表記が一部異なっていました。"
+              placeholder="例: No.980の誤字・表記ゆれ、手順の修正依頼など"
               oninput="syncBodyCount()"
             ></textarea>
             <span id="fbBodyCount" class="inside-hint">0 / 2000</span>
@@ -825,12 +839,11 @@
         <div id="fbMsg" class="fb-msg" role="status" aria-live="polite"></div>
       </form>
 
-      <div id="adminPanel" class="admin-panel" style="display:none;">
-        <div class="fb-meta">管理者操作（非表示切替・対応ステータス・コメント返信）</div>
-        <div class="search-row" style="margin-bottom:6px;">
-          <input id="adminTokenInput" type="password" class="search-input" placeholder="ADMIN_TOKEN" />
-          <button type="button" class="search-btn" onclick="loginAdmin()">認証・読込</button>
-          <button type="button" class="clear-btn" onclick="logoutAdmin()">解除</button>
+      <div id="adminBar" class="admin-bar" style="display:none;">
+        <div class="fb-meta">管理者モード有効（有効期限2時間）</div>
+        <div class="admin-controls">
+          <button type="button" id="emergencyToggleBtn" class="mini-btn danger" onclick="toggleEmergencyStop()">緊急表示停止（全停止）</button>
+          <button type="button" class="mini-btn" onclick="logoutAdmin()">管理モード終了</button>
         </div>
         <div id="adminMsg" class="fb-msg"></div>
       </div>
@@ -850,6 +863,8 @@
     const API_BASE = "https://sumasapo-feedback-api.akishimay.workers.dev";
     const FEEDBACK_API_URL = `${API_BASE}/api/feedback`;
     const ADMIN_API_URL = `${API_BASE}/api/feedback/admin`;
+    const EMERGENCY_API_URL = `${API_BASE}/api/feedback/emergency`;
+    const ADMIN_STORAGE_KEY = "sumasapo_admin_session_v76";
 
     const QA_DATA = [
       {
@@ -1683,6 +1698,7 @@
     let statusFilter = "ALL";
     let adminToken = "";
     let isAdminLoggedIn = false;
+    let emergencyStopped = false;
     let feedbackItems = [];
 
     function escapeHtml(value) {
@@ -1693,6 +1709,37 @@
         '"': "&quot;",
         "'": "&#39;"
       }[ch]));
+    }
+
+    function formatUtcSeconds(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim().replace(" ", "T");
+      const normalized = /[Zz]$|[+-]\d{2}:?\d{2}$/.test(s) ? s : `${s}Z`;
+      const d = new Date(normalized);
+      if (Number.isNaN(d.getTime())) {
+        return s.replace(/(\.\d+)?Z?$/, "Z");
+      }
+      return d.toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+
+    function saveAdminSession(token) {
+      try {
+        sessionStorage.setItem(ADMIN_STORAGE_KEY, token);
+      } catch {}
+    }
+
+    function loadAdminSession() {
+      try {
+        return sessionStorage.getItem(ADMIN_STORAGE_KEY) || "";
+      } catch {
+        return "";
+      }
+    }
+
+    function clearAdminSession() {
+      try {
+        sessionStorage.removeItem(ADMIN_STORAGE_KEY);
+      } catch {}
     }
 
     function syncBodyCount() {
@@ -1934,51 +1981,81 @@
       }, 30);
     }
 
-    function toggleAdminPanel() {
-      const panel = document.getElementById("adminPanel");
-      panel.style.display = panel.style.display === "none" ? "block" : "none";
+    function syncAdminBar() {
+      const bar = document.getElementById("adminBar");
+      const btn = document.getElementById("emergencyToggleBtn");
+      if (!bar || !btn) return;
+      bar.style.display = isAdminLoggedIn ? "block" : "none";
+      if (emergencyStopped) {
+        btn.textContent = "緊急表示停止を解除";
+        btn.className = "mini-btn emergency-on";
+      } else {
+        btn.textContent = "緊急表示停止（全停止）";
+        btn.className = "mini-btn danger";
+      }
     }
 
-    async function loginAdmin() {
-      const input = document.getElementById("adminTokenInput");
+    async function loadAdminList(token = adminToken) {
       const adminMsg = document.getElementById("adminMsg");
-      const token = (input.value || "").trim();
-      if (!token) {
-        adminMsg.className = "fb-msg error";
-        adminMsg.textContent = "トークンを入力してください。";
-        return;
+      const res = await fetch(ADMIN_API_URL, {
+        headers: { "X-Admin-Token": token },
+        cache: "no-store"
+      });
+      if (!res.ok) {
+        adminToken = "";
+        isAdminLoggedIn = false;
+        clearAdminSession();
+        syncAdminBar();
+        await loadFeedbackList();
+        return false;
       }
-
-      try {
-        const res = await fetch(ADMIN_API_URL, {
-          headers: { "X-Admin-Token": token },
-          cache: "no-store"
-        });
-        if (!res.ok) {
-          adminMsg.className = "fb-msg error";
-          adminMsg.textContent = "認証に失敗しました。";
-          return;
-        }
-        const data = await res.json();
-        adminToken = token;
-        isAdminLoggedIn = true;
-        feedbackItems = Array.isArray(data.items) ? data.items : [];
+      const data = await res.json();
+      adminToken = token;
+      isAdminLoggedIn = true;
+      emergencyStopped = Boolean(data.emergency_stopped);
+      feedbackItems = Array.isArray(data.items) ? data.items : [];
+      saveAdminSession(token);
+      syncAdminBar();
+      if (adminMsg) {
         adminMsg.className = "fb-msg";
-        adminMsg.textContent = "管理モードで読み込みました。";
-        renderFeedbackList();
-      } catch (err) {
-        adminMsg.className = "fb-msg error";
-        adminMsg.textContent = `通信エラー: ${err.message}`;
+        adminMsg.textContent = emergencyStopped
+          ? "現在：緊急表示停止中（一般には非表示）"
+          : "現在：通常表示中";
       }
+      renderFeedbackList();
+      return true;
     }
 
     async function logoutAdmin() {
       adminToken = "";
       isAdminLoggedIn = false;
-      document.getElementById("adminTokenInput").value = "";
-      document.getElementById("adminMsg").className = "fb-msg";
-      document.getElementById("adminMsg").textContent = "解除しました。";
+      clearAdminSession();
+      syncAdminBar();
+      const msg = document.getElementById("fbMsg");
+      if (msg) {
+        msg.classList.remove("error");
+        msg.textContent = "管理モードを終了しました。";
+      }
       await loadFeedbackList();
+    }
+
+    async function toggleEmergencyStop() {
+      const adminMsg = document.getElementById("adminMsg");
+      const nextStopped = !emergencyStopped;
+      const res = await fetch(EMERGENCY_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Token": adminToken
+        },
+        body: JSON.stringify({ stopped: nextStopped })
+      });
+      if (!res.ok) {
+        adminMsg.className = "fb-msg error";
+        adminMsg.textContent = "緊急表示停止の切替に失敗しました。";
+        return;
+      }
+      await loadAdminList();
     }
 
     function selectStatusFilter(status) {
@@ -1991,6 +2068,12 @@
 
     function renderFeedbackList() {
       const listEl = document.getElementById("fbList");
+
+      if (!isAdminLoggedIn && emergencyStopped) {
+        listEl.innerHTML = `<div class="note-text">現在、緊急表示停止中のため投稿一覧を非表示にしています。</div>`;
+        return;
+      }
+
       const filtered = feedbackItems.filter((it) => {
         if (!isAdminLoggedIn && Number(it.is_hidden || 0) === 1) return false;
         if (statusFilter !== "ALL" && (it.status || "保留") !== statusFilter) return false;
@@ -2022,6 +2105,7 @@
                 ${isHidden ? "再表示する" : "非表示にする"}
               </button>
               <button type="button" class="mini-btn" onclick="saveAdminRow(${it.id})">状態を保存</button>
+              <button type="button" class="mini-btn danger" onclick="deleteFeedback(${it.id})">削除</button>
             </div>
             <div class="fb-row">
               <div class="field-box">
@@ -2040,7 +2124,7 @@
               <span>[${escapeHtml(it.category || "")}]</span>
               ${it.target_no ? `<span>No.${escapeHtml(it.target_no)}</span>` : ""}
               ${isHidden ? `<span>【非表示】</span>` : ""}
-              <span>${escapeHtml(it.created_at || "")}</span>
+              <span>${escapeHtml(formatUtcSeconds(it.created_at || ""))}</span>
             </div>
             <div>${escapeHtml(it.body || "")}</div>
             ${replyHtml}
@@ -2065,7 +2149,22 @@
         adminMsg.textContent = "更新に失敗しました。";
         return;
       }
-      await loginAdmin();
+      await loadAdminList();
+    }
+
+    async function deleteFeedback(id) {
+      if (!window.confirm(`ID:${id} の投稿をDBから完全に削除しますか？`)) return;
+      const adminMsg = document.getElementById("adminMsg");
+      const res = await fetch(`${FEEDBACK_API_URL}/${id}`, {
+        method: "DELETE",
+        headers: { "X-Admin-Token": adminToken }
+      });
+      if (!res.ok) {
+        adminMsg.className = "fb-msg error";
+        adminMsg.textContent = "削除に失敗しました。";
+        return;
+      }
+      await loadAdminList();
     }
 
     async function toggleHidden(id, nextHidden) {
@@ -2084,7 +2183,9 @@
         const res = await fetch(FEEDBACK_API_URL, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        emergencyStopped = Boolean(data.emergency_stopped);
         feedbackItems = Array.isArray(data.items) ? data.items : [];
+        syncAdminBar();
         renderFeedbackList();
       } catch (err) {
         listEl.innerHTML = `<div class="note-text">投稿一覧の取得に失敗しました（${escapeHtml(err.message)}）。</div>`;
@@ -2132,9 +2233,16 @@
 
           form.reset();
           syncBodyCount();
+
+          if (data.admin && data.token) {
+            msg.textContent = "管理モードに切り替わりました（有効期限2時間）。";
+            await loadAdminList(data.token);
+            return;
+          }
+
           msg.textContent = "送信しました。";
           if (isAdminLoggedIn) {
-            await loginAdmin();
+            await loadAdminList();
           } else {
             await loadFeedbackList();
           }
@@ -2147,14 +2255,21 @@
       });
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       detectedOs = detectDeviceOs();
       syncDrillButton();
       updateBadge();
       renderList();
       syncBodyCount();
       initFeedbackForm();
-      loadFeedbackList();
+
+      const savedToken = loadAdminSession();
+      if (savedToken) {
+        const ok = await loadAdminList(savedToken);
+        if (!ok) await loadFeedbackList();
+      } else {
+        await loadFeedbackList();
+      }
     });
   </script>
 </body>
