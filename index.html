@@ -429,7 +429,7 @@
               <option value="完了" ${status === "完了" ? "selected" : ""}>完了</option>
             </select>
             <button type="button" class="mini-btn ${isHidden ? "" : "danger"}" onclick="toggleHidden(${it.id}, ${isHidden ? 0 : 1})">${isHidden ? "再表示する" : "非表示にする"}</button>
-            <button type="button" class="mini-btn" onclick="saveAdminRow(${it.id})">状態を保存</button>
+            <span aria-hidden="true" style="display:inline-block;width:66px;height:28px;"></span>
             <button type="button" class="mini-btn danger" onclick="deleteFeedback(${it.id})">削除</button>
           </div>
           <div class="fb-row">
