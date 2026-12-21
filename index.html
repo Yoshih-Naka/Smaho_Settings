@@ -435,7 +435,7 @@
       return true;
     }
     function renderAnswerBody(item) {
-      if (drillMode && !revealedSet.has(item.no)) {
+      if (!drillMode && !revealedSet.has(item.no)) {
         return `<div class="mask-box"><button type="button" class="reveal-btn" onclick="revealAnswer(${item.no})">答えを表示</button></div>`;
       }
       let p = "";
