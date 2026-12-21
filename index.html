@@ -144,6 +144,7 @@
         <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">相談会訓練モード 答表示 ＯＦＦ</button>
         <button type="button" id="shuffleBtn" class="pill-btn" onclick="toggleShuffleMode()">シャッフル：OFF</button>
       </div>
+      <div class="note-text" style="margin:0 0 8px;">※シャッフルON：任意質問への即応訓練用（検索を自動クリアして並び替え）</div>
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="settings" onclick="selectTab('settings')">基本操作・設定</button>
         <button type="button" class="tab-btn" data-tab="line" onclick="selectTab('line')">LINEの使い方</button>
@@ -397,6 +398,12 @@
     function toggleShuffleMode() {
       shuffleMode = !shuffleMode;
       if (shuffleMode) {
+        const input = document.getElementById("searchInput");
+        if (input) input.value = "";
+        searchQuery = "";
+        aggregateKey = "";
+        document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active"));
+
         shuffledOrder = QA_DATA.map((x) => x.no);
         for (let i = shuffledOrder.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -466,7 +473,7 @@
         const cards = items.map((item) => {
           const isOpen = openNo === item.no;
           const badge = item.kind === "field" ? `<span class="field-badge">相談会体験QA${item.osOnly === "android" ? "・Androidのみ" : ""}</span>` : "";
-          const noLabel = item.kind === "field" ? `体験` : `No.${item.no}`;
+          const noLabel = `No.${item.no}`;
           return `<details id="qa-${item.no}" class="qa-item" ${isOpen ? "open" : ""} ontoggle="handleExclusiveOpen(this)"><summary class="qa-summary"><span class="qa-q">${badge}<span class="qa-no">${noLabel}</span>${item.q}</span><span class="chevron">▼</span></summary><div class="qa-body">${renderAnswerBody(item)}</div></details>`;
         }).join("");
         return `<details id="cat-${cat.id}" class="cat-group" ${isCatOpen ? "open" : ""}><summary class="cat-summary"><span>${escapeHtml(cat.label)}（${items.length}件）</span><span class="chevron">▼</span></summary><div class="cat-body">${cards}</div></details>`;
