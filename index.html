@@ -568,7 +568,8 @@
           </div>
           <div class="fb-row">
             <div class="field-box">
-              <textarea id="rp-${it.id}" rows="2" maxlength="2000" placeholder="例: 確認しました。次回改定で反映します。">${escapeHtml(it.admin_reply || "")}</textarea>
+              <!-- 【修正】保存済み admin_reply を textarea に再挿入しない（送信後に空にするため） -->
+              <textarea id="rp-${it.id}" rows="2" maxlength="2000" placeholder="例: 確認しました。次回改定で反映します。"></textarea>
               <span class="inside-hint">最大2000文字</span>
             </div>
             <button type="button" class="mini-btn" style="margin-top:4px;" onclick="saveAdminRow(${it.id})">返信を保存</button>
@@ -580,7 +581,11 @@
       const adminMsg = document.getElementById("adminMsg");
       const res = await fetch(`${FEEDBACK_API_URL}/${id}`, { method: "PATCH", headers: adminHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) });
       if (!res.ok) { const t = await res.text().catch(() => ""); adminMsg.className = "fb-msg error"; adminMsg.textContent = `更新に失敗しました（HTTP ${res.status} ${t}）。`; return false; }
-      if (clearReplyOnSuccess) pendingAdminReplyClearIds.add(id);
+      // 【修正】正常レスポンス確認後にすぐ返信欄をクリア
+      if (clearReplyOnSuccess) {
+        pendingAdminReplyClearIds.add(id);
+        clearAdminReplyInput(id);
+      }
       const ok = await loadAdminList();
       if (!ok) return false;
       adminMsg.className = "fb-msg"; adminMsg.textContent = "保存しました。";
@@ -638,8 +643,10 @@
           const data = await res.json().catch(() => ({}));
           if (res.status === 429) { msg.classList.add("error"); msg.textContent = "連続投稿の制限中です。しばらく待ってから再試行してください。"; return; }
           if (!res.ok) { msg.classList.add("error"); msg.textContent = `送信に失敗しました（${data.error || data.message || res.status}）。`; return; }
-          const refreshed = isAdminLoggedIn ? await loadAdminList() : await loadFeedbackList();
-          if (refreshed) clearUserCommentInput();
+          // 【修正】DBから正常なJSONが返った直後に必ず入力欄をクリア
+          clearUserCommentInput();
+          if (isAdminLoggedIn) await loadAdminList();
+          else await loadFeedbackList();
           msg.textContent = "送信しました。";
         } catch (err) { msg.classList.add("error"); msg.textContent = `通信エラーが発生しました（${err.message}）。`; }
         finally { btn.disabled = false; }
