@@ -1,4 +1,4 @@
-<!-- 2026 Ver.7.7 | スマホ設定・行き先ナビ（更新日付は関数で1回取得） -->
+<!-- 2026 Ver.7.7 | スマホ設定・行き先ナビ（更新日付は手入力・正常終了時のみコメント入力クリア） -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -129,7 +129,7 @@
       <div class="title-row">
         <div class="title-group">
           <h1>スマホ設定・行き先ナビ</h1>
-          <span class="ver-big">Ver.7.7<br><span id="verDateLabel" class="ver-date">更新: 自動取得中</span></span>
+          <span class="ver-big">Ver.7.7<br><span id="verDateLabel" class="ver-date">更新: 2026.12.22 ※予告なく内容は改定します</span></span>
         </div>
         <span id="deviceBadge" class="device-badge">確認中</span>
       </div>
@@ -239,6 +239,8 @@
     const ADMIN_API_URL = `${API_BASE}/api/feedback/admin`;
     const EMERGENCY_API_URL = `${API_BASE}/api/feedback/emergency`;
     const ADMIN_STORAGE_KEY = "sumasapo_admin_token_v76";
+    const DRAFT_USER_KEY = "sumasapo_draft_user_v77";
+    const DRAFT_ADMIN_REPLY_PREFIX = "sumasapo_draft_admin_reply_v77_";
     const CATEGORIES = [
       { id: "basic", label: "基本操作・画面・音声" },
       { id: "camera", label: "カメラ・写真・共有" },
@@ -321,45 +323,60 @@
       {"no": 69, "tab": "other", "cat": "apps", "q": "「スマホ内の資料を印刷したい」", "iosPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "androidPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "point": "使用しているPCやネットワークプリントのアプリによって操作方法が異なるため、相談者の状況をよく聞いて対応する。", "note": ""},
       {"no": 999, "tab": "other", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナアプリがバージョンUPで使えない", "iosPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Safari または Chrome に変更", "androidPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Chrome に変更", "point": "通常使うブラウザの切替でマイナアプリを開き、赤枠の警告メッセージが消えたことを確認する。", "note": "※マイナアプリの再インストールは、ブラウザを強制変更しても変わらない場合にのみ実施する。"},
       {"no": 998, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（基本設定）", "iosPath": "iPhone 7以降は全機種NFC機能搭載（基本は設定不要。ケースや磁気・電波干渉、読み取り位置・向きを確認）", "androidPath": "①Pixel系・標準系：設定＞接続済みのデバイス＞接続の設定（または接続の詳細設定）＞NFCのON/OFF確認 ／ ②AQUOS系：設定＞接続済みのデバイス＞接続の設定（または接続設定＞接続の詳細設定）＞NFC／おサイフケータイ（またはNFC/おサイフケータイ 設定） ／ ③Xperia系：設定＞機器接続＞接続の設定（または接続設定＞接続の詳細設定）＞NFC/おサイフケータイ 設定（またはNFC） ／ ④Galaxy系：設定＞接続＞NFCと非接触決済（またはNFCおよび非接触決済／NFC/おサイフケータイ 設定）※画面上部から下へスワイプし、クイック設定のNFCも点検", "point": "Androidは機種・OSでメニューが異なるため、「設定」上部検索窓で「NFC」「おサイフ」を検索するのも有効。iPhoneは7以降NFC搭載。", "note": ""},
-      {"no": 997, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（読み取り環境と位置）", "iosPath": "スマホケースを外し、NFC位置（iPhoneはレンズ横）を再確認。AndroidのようなFeliCaマークはない ※金属製の机は避けるのが望ましい", "androidPath": "スマホケースを外し、NFC位置（Androidはレンズ横または本体中央）を再確認 ※金属製の机は避けるのが望ましい", "point": "ケースを外して、NFC／FeliCaマークを相談者と確認するとよい（初めて知る方が多い）。金属机や厚手・磁性ケースは読み取り不良の原因になりやすい。", "note": ""},
-      {"no": 996, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方①）", "iosPath": "スマホ本体の裏とマイナンバーカードの裏を合わせる → マイナカードを裏返してスマホを置き読み取り。iPhoneは表向きのほうが読み取りやすい場合あり", "androidPath": "スマホ本体の裏とマイナンバーカードの裏を合わせる → マイナカードを裏返してスマホを置き読み取り。読めないときは位置ズレ・ケース干渉を疑い、表向きや少しずらす方法も試す", "point": "相談会場での個人情報保護や目隠し・裏返し管理にもつながる。通常使うブラウザをSafariにすると読み込みが速くなる場合がある（「設定」＞「アプリ」＞「通常使うブラウザ」）。", "note": ""},
+      {"no": 997, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（読み取り環境と位置）", "iosPath": "スマホケースを外し、NFC位置（iPhoneはレンズ横）を再確認。AndroidのようなFeliCaマークはない ※金属製の机は避けるのが望ましい", "androidPath": "スマホケースを外し、NFC位置（Androidはレンズ横または本体中央）を再確認 ※金属製の机は避けるのが望ましい", "point": "ケースを外して、NFC／FeliCaマークを相談者と確認するとよい（初めて知る方が多い）。金属机や厚手・磁性ケースは読み取り不良の原因になりやすい", "note": ""},
+      {"no": 996, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方①）", "iosPath": "スマホ本体の裏とマイナンバーカードの裏を合わせる → マイナカードを裏返してスマホを置き読み取り。iPhoneはマイナカードを表向きにしたほうが読み取りやすい場合あり", "androidPath": "スマホ本体の裏とマイナンバーカードの裏を合わせる → マイナカードを裏返してスマホを置き読み取り。読めないときは位置ズレ・ケース干渉を疑い、表向きや少しずらす方法も試す", "point": "相談会場での個人情報保護や目隠しにもつながる。通常使うブラウザをSafariにすると読み込みが速くなる場合がある（「設定」＞「アプリ」＞「通常使うブラウザ」）。", "note": ""},
       {"no": 995, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方②）", "iosPath": "iPhoneはレンズ横にカードと本体が垂直になるようセットする", "androidPath": "Androidはレンズ横に本体と垂直になるようセットする、またはスマホ本体と並行に置く", "point": "カードの裏表・上下・スライド位置で反応が変わる場合があるため、No.996もあわせて確認。", "note": ""},
       {"no": 994, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（推奨ブラウザに変更）", "iosPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Safari または Chrome に一時的に変更", "androidPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Chrome に一時的に変更", "point": "外部ブラウザや独自ブラウザで引っかかるケースがあるため、一時的に推奨ブラウザへ切り替えて再試行。", "note": ""},
-      {"no": 980, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロック→マイナアプリ利用登録→東京アプリ登録後、ロックのPINを削除したら？", "iosPath": "【原則削除しない】「設定」＞「Face IDとパスコード」（または「Touch IDとパスコード」）のパスコードは削除せず維持（東京アプリ内の「アカウント」＞「パスキーの作成・削除」のパスキーも削除しない）", "androidPath": "【原則削除しない】「設定」＞「セキュリティとプライバシー」＞「画面ロック」のPIN・パターン・パスワードは削除せず維持（東京アプリ内の「アカウント」＞「パスキーの作成・削除」のパスキーも削除しない）", "point": "【基本は削除しない】端末ロック・東京アプリ内パスキーはどちらも削除しない。PIN削除でOS保護基盤が崩れ、15桁パスワード未設定時は再ログイン不能・全設定やり直しになりやすい。紙メモ控え・解除練習5回・親族への電話共有を推奨。マイナポータルの「端末ロックでログイン」も無効化され、毎回カード読取が必要になる。", "note": "※アカウントを削除しない限り、有効期限内のポイントは消失しません。"},
-      {"no": 981, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックはパスキーの土台か？／削除・解除でパスワード画面に強制遷移するか？", "iosPath": "強制遷移する。①端末ロックはパスキー認証の土台、②解除でパスワード入力・再設定画面に強制遷移する（パスキー削除・PIN削除の実挙動やマイナアプリ等への影響あり）", "androidPath": "強制遷移する。①端末ロックはパスキー認証の土台、②解除でパスワード入力・再設定画面に強制遷移する（パスキー削除・PIN削除の実挙動やマイナアプリ等への影響あり）", "point": "「端末ロックも東京アプリ内パスキーも消さない（やり直しリスクあり）」で相談会の運用を統一する。帰宅後にポイント付与画面へ戻れなくなるケースがある。", "note": "※東京アプリはパスキーまたはパスワード（英数記号15桁）を初期登録で選択できるが、2026.10.30の改定で端末ロックを土台にしたパスキー運用が基本となっている。削除すると再設定が必要になり、付与ポイントの確認も手間になるため、No.978の誘導ガイドに沿って端末ロックを維持する。"},
-      {"no": 982, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] iPhoneのパスキー登録で「Google」と「カギマーク」が出て進まない", "iosPath": "「Google」側にチェックが入ったままだと進まないため、「カギマーク」（iOS/Appleのパスキー）へチェックを入れ直してFace ID等の認証へ進める", "androidPath": "パスキー選択画面で端末標準の認証プロバイダを選択し、生体認証または画面ロックで認証を進める", "point": "Google側にパスキーが保存されているとは限らず、候補表示が割り込んでいるだけのケースがある。黒背景に複数色の鍵（iOS認証）へ戻して進める。", "note": ""},
-      {"no": 983, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリをメールアドレスを変えて2回登録した場合は？", "iosPath": "マイナンバーカード読み取り時にエラー表示が発生。すでに別アカウントや他端末で認証済み扱いとなることなどにより、それ以上設定が進まなくなる", "androidPath": "マイナンバーカード読み取り時にエラー表示が発生。すでに別アカウントや他端末で認証済み扱いとなることなどにより、それ以上設定が進まなくなる", "point": "別メールアドレスで二重登録しようとすると、カード読取時にエラーになり先へ進まなくなる。", "note": ""},
-      {"no": 984, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの登録・設定からポイント取得までの最短手順は？", "iosPath": "事前準備（マイナカード＋4桁暗証番号2種・OSバージョン・NFC・端末ロック・メールアドレス） → 端末ロック設定 → マイナアプリ利用登録 → 東京アプリメール認証登録 → 設定 → ポイント申請", "androidPath": "事前準備（マイナカード＋4桁暗証番号2種・OSバージョン・NFC・端末ロック・メールアドレス） → 端末ロック設定 → マイナアプリ利用登録 → 東京アプリメール認証登録 → 設定 → ポイント申請", "point": "手戻りが少なく最短になる順番。事前に4桁暗証番号2種類・OS・NFC・端末ロック・メールアドレスを揃えてから進める。", "note": "※東京アプリから開始すると途中でマイナアプリのダウンロードや同意画面の手戻りが起きやすいため、マイナアプリ→東京アプリの順で条件を整えて進めるのが最短。"},
+      {"no": 980, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロック→マイナアプリ利用登録→東京アプリ登録後、ロックのPINを削除したら？", "iosPath": "【原則削除しない】「設定」＞「Face IDとパスコード」（または「Touch IDとパスコード」）のパスコードは削除せず維持（東京アプリ内の「アカウント」＞「パスキーの作成・削除」のパスキーも削除しない）", "androidPath": "【原則削除しない】「設定」＞「セキュリティとプライバシー」＞「画面ロック」のPIN・パターン・パスワードは削除せず維持（東京アプリ内の「アカウント」＞「パスキーの作成・削除」のパスキーも削除しない）", "point": "【基本は削除しない】端末ロック・東京アプリ内パスキーはどちらも削除しない。PIN削除でOS保護基盤が崩れ、パスキーまか15桁パスワード設定の一択のため再ログイン不能・全設定やり直しに直結。紙メモ控え・解除練習5回・親族への電話共有を推奨。マイナポータルの「端末ロックでログイン」も無効化され、毎回カード読取が必要になる。", "note": "※アカウントを削除しない限り、有効期限内のポイントは消失しません。"},
+      {"no": 981, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックはパスキーの土台か？／削除・解除でパスワード画面に強制遷移するか？", "iosPath": "強制遷移する。①端末ロックはパスキー認証の土台、②PIN削除でパスワード入力画面に強制遷移するがパスワードは設定していないため東京アプリにログイン不可能になる。（パスキー削除・PIN削除の実挙動やマイナアプリ等への影響あり）", "androidPath": "強制遷移する。①端末ロックはパスキー認証の土台、②PIN削除でパスワード入力画面に強制遷移するがパスワードは設定していないため東京アプリにログイン不可能になる", "point": "「端末ロックも東京アプリ内パスキーも消さない（やり直しリスクあり）」で相談会を終えないと再クレームが殺到の恐れ。帰宅後にポイント付与画面へ戻れない", "note": "※東京アプリはパスキーまたはパスワード（英数記号15桁）を初期登録で選択できるが、2026.10.30の改定で端末ロックを土台にしたパスキー運用が基本となっている。端末のロックで登録・設定を削除すると再設定が必要になり、付与ポイントの確認も手間になる。No.978の誘導ガイドに沿って端末ロックを維持する。"},
+      {"no": 982, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] iPhoneのパスキー登録で「Google」と「カギマーク」が出て進まない", "iosPath": "「Google」側にチェックが入ったままだと進まないため、「カギマーク」（iOS/Appleのパスキー）へチェックを入れ直してFace ID等の認証へ進める", "androidPath": "パスキー選択画面で端末標準の認証プロバイダを選択し、生体認証または画面ロックで認証を進める", "point": "Google側にパスキーが保存されているとは限らず、候補表示が割り込んでいるだけのケースがある。黒背景に複数色の鍵（iOS認証）へ戻して進める", "note": ""},
+      {"no": 983, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリをメールアドレスを変えて2回登録した場合は？", "iosPath": "マイナンバーカード読み取り時にエラー表示が発生。すでに別アカウントや他端末で認証済み扱いとなることなどにより、それ以上設定が進まなくなる", "androidPath": "マイナンバーカード読み取り時にエラー表示が発生。すでに別アカウントや他端末で認証済み扱いとなることなどにより、それ以上設定が進まなくなる", "point": "別メールアドレスで二重登録しようとすると、カード読取時にエラーになり先へ進まなくなる", "note": ""},
+      {"no": 984, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの登録・設定からポイント取得までの最短手順は？", "iosPath": "事前準備（マイナカード＋4桁暗証番号2種・OSバージョン・NFC・端末ロック・メールアドレス） → 端末ロック設定 → マイナアプリ利用登録 → 東京アプリメール認証登録 → 設定 → ポイント申請", "androidPath": "事前準備（マイナカード＋4桁暗証番号2種・OSバージョン・NFC・端末ロック・メールアドレス） → 端末ロック設定 → マイナアプリ利用登録 → 東京アプリメール認証登録 → 設定 → ポイント申請の順が最速", "point": "手戻りが少なく最短になる順番。事前に4桁暗証番号2種類・OS・NFC・端末ロック・メールアドレスを揃えてから進める。", "note": "※東京アプリから開始すると途中でマイナアプリのダウンロードや同意画面の手戻りが起きやすいため、マイナアプリ→東京アプリの順で条件を整えて進めるのが最短。"},
       {"no": 985, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 暗証番号の入力欄で手が止まり、画面とにらめっこになる", "iosPath": "コードを入力する四角のマス目の一番左をタップすると、画面下からキーボードが出現する仕組みを最初にガイドする", "androidPath": "コードを入力する四角のマス目の一番左をタップすると、画面下からキーボードが出現する仕組みを最初にガイドする", "point": "枠の左端をタップしてキーボードを出すことを先に伝える。郵便番号を枠内に書く感覚と似ていると案内すると伝わりやすい。", "note": ""},
-      {"no": 986, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードの暗証番号について聞かれる", "iosPath": "相談会の対象外。住民票のある市区町村窓口へ誘導して終了", "androidPath": "相談会の対象外。住民票のある市区町村窓口へ誘導して終了", "point": "対応を始めると相談時間が大幅に圧迫されるため、市区町村窓口へ誘導して終了する。", "note": ""},
+      {"no": 986, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードの暗証番号について聞かれる", "iosPath": "相談会の対象外。住民票のある市区町村窓口へ誘導して終了", "androidPath": "相談会の対象外。住民票のある市区町村窓口へ誘導して終了", "point": "対応を始めると相談時間が大幅に圧迫されるため、市区町村窓口へ誘導して終了する", "note": ""},
       {"no": 987, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない①", "iosPath": "すでにポイント交換済みの可能性が高い（マイナンバーカード認証につき1回のみ付与。会場・日程や端末を変えても二重申し込み不可）。交換履歴を提示して案内終了", "androidPath": "すでにポイント交換済みの可能性が高い（マイナンバーカード認証につき1回のみ付与。会場・日程や端末を変えても二重申し込み不可）。交換履歴を提示して案内終了", "point": "会場を変えれば再付与されると思い来場するケースに注意。「覚えていない」には取り合わず交換履歴を提示し、他会場でも同様の行動を繰り返すと相談時間が失われる点と、これ以上の手続きは行わないことを明確に伝えてお帰りいただく。", "note": ""},
       {"no": 988, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない②（例外）", "iosPath": "端末や文字サイズ設定等によりボタン表示位置が異なる場合あり。画面最下部までスクロール、または一度ホーム画面へ戻って確認し画面内を探す", "androidPath": "端末や文字サイズ設定等によりボタン表示位置が異なる場合あり。画面最下部までスクロール、または一度ホーム画面へ戻って確認し画面内を探す", "point": "最初に「生活応援」の絵・ボタンを押し、その先の「申し込み」ボタンを探す流れを確認。ボタンが出ない場合は①交換済みでないかを先に確認し、そのうえで画面内を探す（No.987参照）。", "note": ""},
-      {"no": 977, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] ポイント交換直後に各決済事業者アプリに反映されず相談者が焦る", "iosPath": "ポイント移行操作後は各決済アプリを開き、画面を何度か下に引いて更新する", "androidPath": "ポイント移行操作後は各決済アプリを開き、画面を何度か下に引いて更新する", "point": "何度も引き下げ更新（ぐるぐる）で通信を促す。焦りを落ち着かせ、ポイント付与済の画面を指さしして案内。", "note": "PayPayではポイント残高を使うスイッチをONに設定しているか点検が必要"},
+      {"no": 977, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] ポイント交換直後に各決済事業者アプリに反映されず相談者が焦る", "iosPath": "ポイント移行操作後は各決済アプリを開き、画面を何度か下に引いて更新する", "androidPath": "ポイント移行操作後は各決済アプリを開き、画面を何度か下に引いて更新する", "point": "何度も引き下げ更新（ぐるぐる）で通信を促す。焦りを落ち着かせ、ポイント付与済の画面を指さしして案内", "note": "PayPayではポイント残高を使うスイッチをONに設定しているか点検が必要"},
       {"no": 989, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードのデジタル庁問い合わせ先は？", "iosPath": "0120-95-0178（音声ガイダンスで内容により1〜6番の案内あり）／制度・マイナポータル：050-3816-9405／紛失・盗難・一時利用停止：050-3818-1250", "androidPath": "0120-95-0178（音声ガイダンスで内容により1〜6番の案内あり）／制度・マイナポータル：050-3816-9405／紛失・盗難・一時利用停止：050-3818-1250", "point": "一般案内・制度・マイナポータル（050-3816-9405）と、紛失・盗難・一時利用停止（050-3818-1250）を用途別に案内。", "note": ""},
       {"no": 990, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの問い合わせ先は？", "iosPath": "03-6901-7979／050-5846-4006（受付時間：9:00〜19:00、土・日・祝も対応）", "androidPath": "03-6901-7979／050-5846-4006（受付時間：9:00〜19:00、土・日・祝も対応）", "point": "問い合わせのWEBもある。東京アプリのホームページヘッダーより問合せを押下すると使える", "note": ""},
-      {"no": 991, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの対面サポート予約電話番号は？", "iosPath": "03-6901-7979", "androidPath": "03-6901-7979", "point": "対面サポート予約の電話番号は 03-6901-7979。", "note": ""},
-      {"no": 992, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 【ドコモ NW暗証番号復旧無料】東京ポイント→dポイント交換でID・パスワード・ネットワーク暗証番号がわからない", "iosPath": "①店舗で再登録（無料）：来店予約＋本人確認書類（原本）を持参 ／ ②郵送確認（無料）：契約者本人が 151（ドコモ）または 0120-800-000 へ電話", "androidPath": "①店舗で再登録（無料）：来店予約＋本人確認書類（原本）を持参 ／ ②郵送確認（無料）：契約者本人が 151（ドコモ）または 0120-800-000 へ電話", "point": "ネットワーク暗証番号の再登録・郵送確認は無料。dアカウントのID・パスワード復旧も店舗であわせて無料対応される場合がある。東京ポイント→dポイント交換の操作代行は店頭だと有料サポート扱いになる恐れがあるため、事前に窓口で確認する。入力ミスロックのみなら翌日0時以降に自動解除。", "note": "※2025.12.2以降、健康保険証は本人確認不可。マイナンバーカード持参時は署名用電子証明書パスワード（6〜16桁）も確認。代理人は双方の本人確認書類原本＋委任状原本が必要（本人への電話確認が入る場合あり）。【流れ】NW暗証番号復旧 → dアカウント復旧 → 東京アプリとdポイントクラブ連携 → ポイント交換。"},
+      {"no": 991, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの対面サポート予約電話番号は？", "iosPath": "03-6901-7979", "androidPath": "03-6901-7979", "point": "対面サポート予約の電話番号は 03-6901-7979", "note": ""},
+      {"no": 992, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 【ドコモ NW暗証番号復旧無料】東京ポイント→dポイント交換でID・パスワード・ネットワーク暗証番号がわからない", "iosPath": "①店舗で再登録（無料）：来店予約＋本人確認書類（原本）を持参 ／ ②郵送確認（無料）：契約者本人が 151（ドコモ）または 0120-800-000 へ電話", "androidPath": "①店舗で再登録（無料）：来店予約＋本人確認書類（原本）を持参 ／ ②郵送確認（無料）：契約者本人が 151（ドコモ）または 0120-800-000 へ電話", "point": "ネットワーク暗証番号の再登録・郵送確認は無料。dアカウントのID・パスワード復旧も店舗であわせて無料対応される場合がある。東京ポイント→dポイント交換の操作代行は店頭だと有料サポート扱いになる恐れがあるため、事前に窓口で確認する。入力ミスロックのみなら翌日0時以降に自動解除", "note": "※2025.12.2以降、健康保険証は本人確認不可。マイナンバーカード持参時は署名用電子証明書パスワード（6〜16桁）も確認。代理人は双方の本人確認書類原本＋委任状原本が必要（本人への電話確認が入る場合あり）。【流れ】NW暗証番号復旧 → dアカウント復旧 → 東京アプリとdポイントクラブ連携 → ポイント交換。"},
       {"no": 993, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] ドコモのネットワーク暗証番号の回復方法は？", "iosPath": "① 翌日0時を待って再入力する（翌日午前0時以降、自動で順次解除）／ ② 郵送で通知してもらう（ロック中でもOK）：契約者本人から 151（無料）・0120-800-000（無料）・ahamo 0120-087-360（9:00〜20:00）へ電話", "androidPath": "① 翌日0時を待って再入力する（翌日午前0時以降、自動で順次解除）／ ② 郵送で通知してもらう（ロック中でもOK）：契約者本人から 151（無料）・0120-800-000（無料）・ahamo 0120-087-360（9:00〜20:00）へ電話", "point": "心当たりがある場合は翌日0時以降に再入力。忘れた場合や解除されない場合は電話で郵送通知＋ロック解除を依頼（到着まで数日）。Web申込みは不可。", "note": "※登録住所が古い場合や、SMS拒否設定・発信者番号通知設定などの操作でかかったロックの場合は、ドコモショップ店頭での再登録手続きが必要です。"},
       {"no": 979, "tab": "settings", "cat": "network", "kind": "field", "osOnly": "", "q": "スマホ端末の通信速度が異常に遅い", "iosPath": "「設定」＞「モバイル通信」＞アプリ別使用量・モバイルデータ通信を確認 ／「通信のオプション」＞「データモード」＞「低データモード」を確認 ／ 契約キャリア公式アプリ・マイページで速度制限・残りギガを確認", "androidPath": "Pixel・標準：「設定」＞「ネットワークとインターネット」＞「インターネット」＞歯車アイコン＞「SIMを使用」・データ使用量の警告と制限・データセーバーを確認 ／ Galaxy：「設定」＞「接続」＞「データ使用量」・データセーバーを確認 ／ キャリア公式アプリ・マイページで速度制限・残りギガを確認", "point": "追加データ購入等がない限り、原則翌月まで回復しない通信速度制限の可能性が高い。端末表示は目安のため、実際の制限有無はキャリア公式アプリ・マイページで確認する。", "note": ""},
       {"no": 978, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "", "q": "高齢者に初めて端末ロックを設定して、安全にスマホを使ってもらうにはどうしたらいいですか？", "iosPath": "メモ作成 →「設定」＞「Face IDとパスコード」＞「パスコードをオンにする」＞4〜6桁のパスコード設定 → 解除訓練×5回 → 帰宅後メモ複数作成＆親族共有", "androidPath": "メモ作成 →「設定」＞「セキュリティとプライバシー」＞「画面ロック」＞PIN（4〜6桁）設定 → 解除訓練×5回 → 帰宅後メモ複数作成＆親族共有", "point": "「家に鍵をかけて出てきましたよね？」と例示し、近年の情報漏洩・セキュリティ事故に触れてスマホにも鍵をかける必要性を共有する。指紋は避け、ATMと親和性の高い4〜6桁PINを推奨。顔認証は時間がかかり、極端に顔の縁をカメラで周回しないと止まるため注意。登録前のメモ作成 → 解除訓練×5回 → 自宅メモ複数作成 → 親族へ電話共有。", "note": "※端末ロック（PIN・パスコード）は設定後も削除しない運用を徹底。"},
-      {"no": 977, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "android", "q": "Android端末でPIN＋指紋、PIN＋顔認証等の端末ロック機能があるスマホ(Android 12以上)の設定で、生体認証は必ずしないといけないのか?", "iosPath": "", "androidPath": "PINコードのみでもOK。指紋は高齢者の場合、指が乾いているので認証を通すには難しい場合がある。いったんPINだけで設定してその後必要に応じて生体認証は追加するようにする。相談時間で解決できない場合もある。", "point": "Android 12以上の端末ロック設定でも生体認証は必須ではない。相談時間内に無理に指紋・顔認証を通そうとせず、まずPINのみで完了させる。", "note": ""}
+      {"no": 977, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "android", "q": "Android端末でPIN＋指紋、PIN＋顔認証等の端末ロック機能があるスマホ(Android 12以上)の設定で、生体認証は必ずしないといけないのか?", "iosPath": "", "androidPath": "PINコードのみでもOK。指紋は高齢者の場合、指が乾いているので認証を通すには難しい場合がある。いったんPINだけで設定してその後必要に応じて生体認証は追加するようにする。相談時間で解決できない場合もある", "point": "Android 12以上の端末ロック設定でも生体認証は必須ではない。相談時間内に無理に指紋・顔認証を通そうとせず、まずPINのみで完了させる。", "note": ""}
     ];
     let currentTab = "settings", currentOsMode = "auto", detectedOs = "ios", searchQuery = "", aggregateKey = "", drillMode = false, shuffleMode = false;
     let shuffledOrder = [];
     const revealedSet = new Set();
     let statusFilter = "ALL", adminToken = "", isAdminLoggedIn = false, emergencyStopped = false, feedbackItems = [];
-    function getTodayJpOnce() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}.${m}.${day}`;
+    const pendingAdminReplyClearIds = new Set();
+    function clearUserDraftCache() {
+      try { localStorage.removeItem(DRAFT_USER_KEY); sessionStorage.removeItem(DRAFT_USER_KEY); } catch {}
     }
-    function applyAutoUpdateDate() {
-      const today = getTodayJpOnce();
-      const lbl = document.getElementById("verDateLabel");
-      if (lbl) lbl.textContent = `更新: ${today} ※予告なく内容は改定します`;
-      document.title = `スマホ設定・行き先ナビ Ver.7.7 (${today})`;
+    function clearAdminReplyDraftCache(id) {
+      try {
+        const k = `${DRAFT_ADMIN_REPLY_PREFIX}${id}`;
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      } catch {}
+    }
+    function clearUserCommentInput() {
+      const form = document.getElementById("feedbackForm");
+      if (form) form.reset();
+      const targetNo = document.getElementById("fbTargetNo");
+      const body = document.getElementById("fbBody");
+      const agree = document.getElementById("fbAgree");
+      if (targetNo) targetNo.value = "";
+      if (body) body.value = "";
+      if (agree) agree.checked = false;
+      clearUserDraftCache();
+      syncBodyCount();
+    }
+    function clearAdminReplyInput(id) {
+      const rp = document.getElementById(`rp-${id}`);
+      if (rp) rp.value = "";
+      clearAdminReplyDraftCache(id);
     }
     function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function formatUtcSeconds(raw) {
@@ -507,6 +524,10 @@
       saveAdminSession(token); syncAdminBar();
       if (adminMsg) { adminMsg.className = "fb-msg"; adminMsg.textContent = emergencyStopped ? "現在：緊急表示停止中（一般には非表示）" : "現在：通常表示中"; }
       renderFeedbackList();
+      if (pendingAdminReplyClearIds.size) {
+        pendingAdminReplyClearIds.forEach((id) => clearAdminReplyInput(id));
+        pendingAdminReplyClearIds.clear();
+      }
       return true;
     }
     async function logoutAdmin() {
@@ -555,23 +576,33 @@
         return `<div class="fb-item ${isHidden ? "hidden-row" : ""}"><div class="fb-meta"><span class="status-badge">${escapeHtml(status)}</span><span>[${escapeHtml(it.category || "")}]</span>${it.target_no ? `<span>No.${escapeHtml(it.target_no)}</span>` : ""}${isHidden ? `<span>【非表示】</span>` : ""}<span>${escapeHtml(formatUtcSeconds(it.created_at || ""))}</span></div><div>${escapeHtml(it.body || "")}</div>${replyHtml}${adminHtml}</div>`;
       }).join("");
     }
-    async function patchFeedback(id, payload) {
+    async function patchFeedback(id, payload, clearReplyOnSuccess = false) {
       const adminMsg = document.getElementById("adminMsg");
       const res = await fetch(`${FEEDBACK_API_URL}/${id}`, { method: "PATCH", headers: adminHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) });
-      if (!res.ok) { const t = await res.text().catch(() => ""); adminMsg.className = "fb-msg error"; adminMsg.textContent = `更新に失敗しました（HTTP ${res.status} ${t}）。`; return; }
+      if (!res.ok) { const t = await res.text().catch(() => ""); adminMsg.className = "fb-msg error"; adminMsg.textContent = `更新に失敗しました（HTTP ${res.status} ${t}）。`; return false; }
+      if (clearReplyOnSuccess) pendingAdminReplyClearIds.add(id);
+      const ok = await loadAdminList();
+      if (!ok) return false;
       adminMsg.className = "fb-msg"; adminMsg.textContent = "保存しました。";
-      await loadAdminList();
+      return true;
     }
     async function deleteFeedback(id) {
       if (!window.confirm(`ID:${id} の投稿をDBから完全に削除しますか？`)) return;
       const adminMsg = document.getElementById("adminMsg");
       const res = await fetch(`${FEEDBACK_API_URL}/${id}`, { method: "DELETE", headers: adminHeaders() });
       if (!res.ok) { const t = await res.text().catch(() => ""); adminMsg.className = "fb-msg error"; adminMsg.textContent = `削除に失敗しました（HTTP ${res.status} ${t}）。`; return; }
+      clearAdminReplyDraftCache(id);
+      const ok = await loadAdminList();
+      if (!ok) return;
       adminMsg.className = "fb-msg"; adminMsg.textContent = "削除しました。";
-      await loadAdminList();
     }
-    async function toggleHidden(id, nextHidden) { await patchFeedback(id, { is_hidden: nextHidden }); }
-    async function saveAdminRow(id) { await patchFeedback(id, { status: document.getElementById(`st-${id}`)?.value, admin_reply: document.getElementById(`rp-${id}`)?.value ?? "" }); }
+    async function toggleHidden(id, nextHidden) { await patchFeedback(id, { is_hidden: nextHidden }, false); }
+    async function saveAdminRow(id) {
+      await patchFeedback(id, {
+        status: document.getElementById(`st-${id}`)?.value,
+        admin_reply: document.getElementById(`rp-${id}`)?.value ?? ""
+      }, true);
+    }
     async function loadFeedbackList() {
       const listEl = document.getElementById("fbList");
       try {
@@ -580,7 +611,11 @@
         const data = await res.json();
         emergencyStopped = Boolean(data.emergency_stopped); feedbackItems = Array.isArray(data.items) ? data.items : [];
         syncAdminBar(); renderFeedbackList();
-      } catch (err) { listEl.innerHTML = `<div class="note-text">投稿一覧の取得に失敗しました（${escapeHtml(err.message)}）。</div>`; }
+        return true;
+      } catch (err) {
+        listEl.innerHTML = `<div class="note-text">投稿一覧の取得に失敗しました（${escapeHtml(err.message)}）。</div>`;
+        return false;
+      }
     }
     function initFeedbackForm() {
       const form = document.getElementById("feedbackForm"), btn = document.getElementById("fbSubmitBtn"), msg = document.getElementById("fbMsg");
@@ -592,7 +627,7 @@
           adminToken = bodyText; msg.textContent = "管理モードを確認中..."; btn.disabled = true;
           try {
             const ok = await loadAdminList(bodyText);
-            if (ok) { form.reset(); syncBodyCount(); msg.textContent = "管理モードに切り替わりました。"; }
+            if (ok) { clearUserCommentInput(); msg.textContent = "管理モードに切り替わりました。"; }
             else { msg.classList.add("error"); msg.textContent = "管理認証に失敗しました。"; }
           } finally { btn.disabled = false; }
           return;
@@ -603,14 +638,14 @@
           const data = await res.json().catch(() => ({}));
           if (res.status === 429) { msg.classList.add("error"); msg.textContent = "連続投稿の制限中です。しばらく待ってから再試行してください。"; return; }
           if (!res.ok) { msg.classList.add("error"); msg.textContent = `送信に失敗しました（${data.error || data.message || res.status}）。`; return; }
-          form.reset(); syncBodyCount(); msg.textContent = "送信しました。";
-          if (isAdminLoggedIn) await loadAdminList(); else await loadFeedbackList();
+          const refreshed = isAdminLoggedIn ? await loadAdminList() : await loadFeedbackList();
+          if (refreshed) clearUserCommentInput();
+          msg.textContent = "送信しました。";
         } catch (err) { msg.classList.add("error"); msg.textContent = `通信エラーが発生しました（${err.message}）。`; }
         finally { btn.disabled = false; }
       });
     }
     document.addEventListener("DOMContentLoaded", async () => {
-      applyAutoUpdateDate();
       detectedOs = detectDeviceOs(); syncDrillButton(); updateBadge(); renderList(); syncBodyCount(); initFeedbackForm();
       const savedToken = loadAdminSession();
       if (savedToken) { const ok = await loadAdminList(savedToken); if (!ok) await loadFeedbackList(); }
