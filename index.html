@@ -33,6 +33,7 @@
       --android-text: #156938;
       --ios-bg: #eef2ff;
       --ios-text: #2740a8;
+      --enji: #7f1d1d;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; padding: 12px; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; font-size: 13.5px; }
@@ -43,6 +44,7 @@
     h1 { margin: 0; font-size: 1.08rem; font-weight: 800; }
     .ver-big { font-size: 1.35rem; font-weight: 900; color: var(--primary); letter-spacing: 0.02em; line-height: 1.1; white-space: nowrap; }
     .ver-date { display: inline-block; font-size: 0.68rem; font-weight: 700; color: var(--muted); letter-spacing: 0; line-height: 1.2; margin-top: 2px; }
+    .total-qa-badge { font-size: 0.72rem; font-weight: 800; color: var(--muted); white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border); }
     .device-badge { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
     .device-badge.ios { background: var(--ios-bg); color: var(--ios-text); }
     .device-badge.android { background: var(--android-bg); color: var(--android-text); }
@@ -52,6 +54,9 @@
     .pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .drill-btn { border: 1px solid var(--drill-border); background: var(--drill-bg); color: var(--drill-text); border-radius: 999px; padding: 4px 11px; font-size: 0.76rem; font-weight: 800; cursor: pointer; }
     .drill-btn.active { background: var(--drill-text); border-color: var(--drill-text); color: #fff; }
+    .next-shuffle-btn { flex: 1 1 100%; width: 100%; justify-content: center; border: 2px solid #1d4ed8; background: #fff; color: #1d4ed8; border-radius: 10px; padding: 8px 14px; font-size: 0.86rem; font-weight: 800; cursor: pointer; }
+    .next-shuffle-btn:hover, .next-shuffle-btn:active { background: #eff6ff; }
+    body.is-shuffle .quick-section { display: none; }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .tab-btn { border: 2px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; padding: 7px 4px; font-size: 0.82rem; font-weight: 800; cursor: pointer; text-align: center; }
     .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -82,6 +87,7 @@
     .field-badge { display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; background: var(--android-bg); color: var(--android-text); }
     .chevron { flex-shrink: 0; font-size: 0.76rem; color: var(--muted); transition: transform 0.2s; }
     details.cat-group[open] > summary .chevron, details.qa-item[open] .chevron { transform: rotate(180deg); color: var(--primary); }
+    details.feedback-fold[open] > summary .chevron { transform: rotate(180deg); color: var(--enji); }
     .qa-body { padding: 0 12px 11px; border-top: 1px dashed var(--border); }
     .mask-box { margin-top: 8px; padding: 9px; border-radius: 9px; background: var(--drill-bg); border: 1px dashed var(--drill-border); text-align: center; }
     .reveal-btn { border: 1px solid var(--drill-border); background: #fff; color: var(--drill-text); border-radius: 8px; padding: 5px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
@@ -91,10 +97,14 @@
     .point-label { display: inline-block; font-size: 0.68rem; font-weight: 800; color: var(--muted); margin-right: 6px; }
     .note-text { margin-top: 6px; font-size: 0.74rem; color: var(--muted); overflow-wrap: anywhere; }
     .empty-msg { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 12px; text-align: center; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .feedback-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
-    .feedback-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .feedback-card h2 { margin: 0; font-size: 1rem; font-weight: 800; }
-    .feedback-card h3 { margin: 14px 0 6px; font-size: 0.9rem; font-weight: 800; }
+    details.feedback-fold { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-top: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); overflow: hidden; }
+    summary.feedback-summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; cursor: pointer; font-size: 0.96rem; font-weight: 800; color: var(--enji); background: #fff; }
+    summary.feedback-summary::-webkit-details-marker { display: none; }
+    .feedback-summary-title { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .unreplied-badge { display: none; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; color: var(--enji); background: #fef2f2; border: 1px solid #fecaca; white-space: nowrap; }
+    .unreplied-badge.is-visible { display: inline-flex; }
+    .feedback-card-body { padding: 0 14px 14px; border-top: 1px dashed var(--border); }
+    .feedback-card-body h3 { margin: 14px 0 6px; font-size: 0.9rem; font-weight: 800; }
     .fb-row { margin-top: 8px; }
     .fb-row label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     .field-box { position: relative; border: 1px solid var(--border); border-radius: 9px; background: #fff; overflow: hidden; }
@@ -129,10 +139,14 @@
       <div class="title-row">
         <div class="title-group">
           <h1>スマホ設定・行き先ナビ</h1>
-          <span class="ver-big">Ver.7.7<br><span id="verDateLabel" class="ver-date">更新: 2026.12.22 ※予告なく内容は改定します</span></span>
+          <span class="ver-big">Ver.7.7<br><span id="verDateLabel" class="ver-date">更新: 2026.12.24 ※予告なく内容は改定します</span></span>
         </div>
+        <span id="totalQaCount" class="total-qa-badge">収録QA総件数 0件</span>
+        <!-- 機種判定解除（Ver.7.7）
         <span id="deviceBadge" class="device-badge">確認中</span>
+        -->
       </div>
+      <!-- 機種判定・OS切替バー解除（Ver.7.7）
       <div class="os-bar">
         <span class="os-label">機種表示：</span>
         <button type="button" class="pill-btn active" data-os="auto" onclick="selectOs('auto')">自動判定</button>
@@ -140,10 +154,11 @@
         <button type="button" class="pill-btn" data-os="android" onclick="selectOs('android')">Android</button>
         <button type="button" class="pill-btn" data-os="both" onclick="selectOs('both')">両方</button>
       </div>
+      -->
       <div class="sub-bar">
         <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">相談会訓練モード 答を隠すON</button>
         <button type="button" id="shuffleBtn" class="pill-btn" onclick="toggleShuffleMode()">シャッフル：OFF</button>
-        <button type="button" id="nextShuffleBtn" class="pill-btn" style="display:none;" onclick="drawNextShuffle5()">次の5件</button>
+        <button type="button" id="nextShuffleBtn" class="next-shuffle-btn" style="display:none;" onclick="drawNextShuffle5()">次の5件</button>
       </div>
       <div class="note-text" style="margin:0 0 8px;">※シャッフルON：全範囲から5問をランダム出題（OFFで履歴リセット・端数時は残り件数を表示）</div>
       <div class="tabs">
@@ -173,7 +188,7 @@
           <button type="button" class="quick-btn" onclick="jumpToItem(971)">東京アプリとマイナアプリのインストール順</button>
         </div>
         <div class="key-bar">
-          <span class="os-label">集約キー：</span>
+          <span class="os-label">検索キー：</span>
           <button type="button" class="key-btn" data-key="myna" onclick="selectAggregateKey('myna')">マイナポータル・マイナンバーカード</button>
           <button type="button" class="key-btn" data-key="tokyoapp" onclick="selectAggregateKey('tokyoapp')">東京アプリ生活応援事業～2027.4.1</button>
         </div>
@@ -181,59 +196,64 @@
     </div>
     <div class="status-bar"><span id="countLabel">0件表示</span></div>
     <div id="listContainer" class="list-wrap"></div>
-    <section class="feedback-card" aria-label="改修提案・不具合(誤字など含む)の修正依頼">
-      <div class="feedback-head"><h2>改修提案・不具合(誤字など含む)の修正依頼</h2></div>
-      <form id="feedbackForm">
-        <div class="fb-row">
-          <label for="fbTargetNo">対象No.</label>
-          <div class="field-box">
-            <input id="fbTargetNo" name="target_no" type="text" maxlength="32" placeholder="例: 980（任意）" />
-            <span class="inside-hint">最大32文字</span>
+    <details id="feedbackFold" class="feedback-fold" aria-label="改修提案・不具合(誤字など含む)の修正依頼">
+      <summary class="feedback-summary">
+        <span class="feedback-summary-title">改修提案・不具合(誤字など含む)の修正依頼<span id="unrepliedBadge" class="unreplied-badge">未返答 0</span></span>
+        <span class="chevron">▼</span>
+      </summary>
+      <div class="feedback-card-body">
+        <form id="feedbackForm">
+          <div class="fb-row">
+            <label for="fbTargetNo">対象No.</label>
+            <div class="field-box">
+              <input id="fbTargetNo" name="target_no" type="text" maxlength="32" placeholder="例: 980（任意）" />
+              <span class="inside-hint">最大32文字</span>
+            </div>
           </div>
-        </div>
-        <div class="fb-row">
-          <label for="fbCategory">区分</label>
-          <select id="fbCategory" name="category" required>
-            <option value="操作">操作</option>
-            <option value="案内・説明">案内・説明</option>
-            <option value="不具合・要望・誤字修正など">不具合・要望</option>
-          </select>
-        </div>
-        <div class="fb-row">
-          <label for="fbBody">内容</label>
-          <div class="field-box">
-            <textarea id="fbBody" name="body" rows="3" maxlength="2000" required placeholder="例: No.980の誤字・表記ゆれ、手順の修正依頼など" oninput="syncBodyCount()"></textarea>
-            <span id="fbBodyCount" class="inside-hint">0 / 2000</span>
+          <div class="fb-row">
+            <label for="fbCategory">区分</label>
+            <select id="fbCategory" name="category" required>
+              <option value="操作">操作</option>
+              <option value="案内・説明">案内・説明</option>
+              <option value="不具合・要望・誤字修正など">不具合・要望</option>
+            </select>
           </div>
+          <div class="fb-row">
+            <label for="fbBody">内容</label>
+            <div class="field-box">
+              <textarea id="fbBody" name="body" rows="3" maxlength="2000" required placeholder="例: No.980の誤字・表記ゆれ、手順の修正依頼など" oninput="syncBodyCount()"></textarea>
+              <span id="fbBodyCount" class="inside-hint">0 / 2000</span>
+            </div>
+          </div>
+          <div class="disclaimer-box">
+            <div>投稿内容の責任は投稿者本人に帰属します。個人情報・機密情報・誹謗中傷は記載しないでください。不適切と判断した投稿は非表示とします。</div>
+            <label class="disclaimer-check">
+              <input id="fbAgree" type="checkbox" required />
+              <span>上記を確認し、自己の責任で投稿します</span>
+            </label>
+          </div>
+          <button id="fbSubmitBtn" type="submit" class="fb-submit">送信する</button>
+          <div id="fbMsg" class="fb-msg" role="status" aria-live="polite"></div>
+        </form>
+        <div id="adminBar" class="admin-bar" style="display:none;">
+          <div class="fb-meta">管理者モード有効</div>
+          <div class="admin-controls">
+            <button type="button" id="emergencyToggleBtn" class="mini-btn danger" onclick="toggleEmergencyStop()">緊急表示停止（全停止）</button>
+            <button type="button" class="mini-btn" onclick="logoutAdmin()">管理モード終了</button>
+          </div>
+          <div id="adminMsg" class="fb-msg"></div>
         </div>
-        <div class="disclaimer-box">
-          <div>投稿内容の責任は投稿者本人に帰属します。個人情報・機密情報・誹謗中傷は記載しないでください。不適切と判断した投稿は非表示とします。</div>
-          <label class="disclaimer-check">
-            <input id="fbAgree" type="checkbox" required />
-            <span>上記を確認し、自己の責任で投稿します</span>
-          </label>
+        <h3>投稿一覧</h3>
+        <div class="filter-bar">
+          <button type="button" class="pill-btn active" data-status="ALL" onclick="selectStatusFilter('ALL')">すべて</button>
+          <button type="button" class="pill-btn" data-status="保留" onclick="selectStatusFilter('保留')">保留</button>
+          <button type="button" class="pill-btn" data-status="否" onclick="selectStatusFilter('否')">否</button>
+          <button type="button" class="pill-btn" data-status="採用" onclick="selectStatusFilter('採用')">採用</button>
+          <button type="button" class="pill-btn" data-status="完了" onclick="selectStatusFilter('完了')">完了</button>
         </div>
-        <button id="fbSubmitBtn" type="submit" class="fb-submit">送信する</button>
-        <div id="fbMsg" class="fb-msg" role="status" aria-live="polite"></div>
-      </form>
-      <div id="adminBar" class="admin-bar" style="display:none;">
-        <div class="fb-meta">管理者モード有効</div>
-        <div class="admin-controls">
-          <button type="button" id="emergencyToggleBtn" class="mini-btn danger" onclick="toggleEmergencyStop()">緊急表示停止（全停止）</button>
-          <button type="button" class="mini-btn" onclick="logoutAdmin()">管理モード終了</button>
-        </div>
-        <div id="adminMsg" class="fb-msg"></div>
+        <div id="fbList"><div class="note-text">読み込み中...</div></div>
       </div>
-      <h3>投稿一覧</h3>
-      <div class="filter-bar">
-        <button type="button" class="pill-btn active" data-status="ALL" onclick="selectStatusFilter('ALL')">すべて</button>
-        <button type="button" class="pill-btn" data-status="保留" onclick="selectStatusFilter('保留')">保留</button>
-        <button type="button" class="pill-btn" data-status="否" onclick="selectStatusFilter('否')">否</button>
-        <button type="button" class="pill-btn" data-status="採用" onclick="selectStatusFilter('採用')">採用</button>
-        <button type="button" class="pill-btn" data-status="完了" onclick="selectStatusFilter('完了')">完了</button>
-      </div>
-      <div id="fbList"><div class="note-text">読み込み中...</div></div>
-    </section>
+    </details>
   </div>
   <script>
     const API_BASE = "https://sumasapo-feedback-api.akishimay.workers.dev";
@@ -352,8 +372,8 @@
       {"no": 979, "tab": "settings", "cat": "network", "kind": "field", "osOnly": "", "q": "スマホ端末の通信速度が異常に遅い", "iosPath": "モバイル通信使用量・低データモードを確認し、キャリア公式アプリ／マイページで速度制限を点検", "androidPath": "SIM使用量・データセーバーを確認し、キャリア公式アプリ／マイページで速度制限を点検", "point": "速度制限なら原則翌月まで回復しない。端末表示は目安。", "note": ""},
       {"no": 978, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "", "q": "高齢者に初めて端末ロックを設定して、安全にスマホを使ってもらうにはどうしたらいいですか？", "iosPath": "メモ作成 → パスコード設定（4〜6桁）→ 解除訓練5回 → 帰宅後メモ複数＆親族共有（高齢者の見守りのひとつ）", "androidPath": "メモ作成 → PIN設定（4〜6桁）→ 解除訓練5回 → 帰宅後メモ複数＆親族共有（高齢者の見守りのひとつ）", "point": "指紋は乾燥で通りにくく、顔認証は時間がかかるためATM親和性の高い4〜6桁PINを推奨。", "note": "設定後も端末ロックは削除しない運用を徹底。相談会場または、相談会場の外からすぐに電話・メール・LINEでPINコードを親族に連絡する。"},
       {"no": 977, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "android", "q": "Android端末でPIN＋指紋、PIN＋顔認証等の端末ロック機能があるスマホ(Android 12以上)の設定で、生体認証は必ずしないといけないのか?", "iosPath": "", "androidPath": "必須ではない。まずPINのみで完了し、必要なら後から生体認証を追加する", "point": "相談時間内に無理に指紋・顔認証を通そうとしない。", "note": ""}
-];
-    let currentTab = "settings", currentOsMode = "auto", detectedOs = "ios", searchQuery = "", aggregateKey = "", drillMode = false, shuffleMode = false;
+    ];
+    let currentTab = "settings", currentOsMode = "both", detectedOs = "ios", searchQuery = "", aggregateKey = "", drillMode = false, shuffleMode = false;
     let shuffledOrder = [];
     const usedShuffleNos = new Set();
     let shuffleNotice = "";
@@ -404,16 +424,31 @@
     function loadAdminSession() { try { return sessionStorage.getItem(ADMIN_STORAGE_KEY) || ""; } catch { return ""; } }
     function clearAdminSession() { try { sessionStorage.removeItem(ADMIN_STORAGE_KEY); } catch {} }
     function syncBodyCount() { const t = document.getElementById("fbBody"), c = document.getElementById("fbBodyCount"); if (t && c) c.textContent = `${t.value.length} / 2000`; }
+    function syncTotalQaCount() { const el = document.getElementById("totalQaCount"); if (el) el.textContent = `収録QA総件数 ${QA_DATA.length}件`; }
+    function syncUnrepliedBadge() {
+      const badge = document.getElementById("unrepliedBadge");
+      if (!badge) return;
+      const count = feedbackItems.filter((it) => {
+        if (!isAdminLoggedIn && Number(it.is_hidden || 0) === 1) return false;
+        return !String(it.admin_reply || "").trim();
+      }).length;
+      badge.textContent = `未返答 ${count}`;
+      badge.classList.toggle("is-visible", count > 0);
+    }
+    /* 機種判定解除（Ver.7.7）
     function detectDeviceOs() { const u = navigator.userAgent || ""; return /iPhone|iPad|iPod/i.test(u) ? "ios" : /Android/i.test(u) ? "android" : "ios"; }
     function getEffectiveOs() { return currentOsMode === "auto" ? detectedOs : currentOsMode; }
     function updateBadge() {
-      const b = document.getElementById("deviceBadge"), u = navigator.userAgent || "", isA = /Android/i.test(u), isI = /iPhone|iPad|iPod/i.test(u);
+      const b = document.getElementById("deviceBadge"); if (!b) return;
+      const u = navigator.userAgent || "", isA = /Android/i.test(u), isI = /iPhone|iPad|iPod/i.test(u);
       b.classList.remove("ios", "android");
       if (currentOsMode === "auto") { b.textContent = isA ? "自動判定：Android" : isI ? "自動判定：iPhone" : "自動判定：iPhone表示"; b.classList.add(isA ? "android" : "ios"); }
       else if (currentOsMode === "ios") { b.textContent = "表示：iPhone"; b.classList.add("ios"); }
       else if (currentOsMode === "android") { b.textContent = "表示：Android"; b.classList.add("android"); }
       else { b.textContent = "表示：両方"; }
     }
+    function selectOs(m) { currentOsMode = m; document.querySelectorAll(".pill-btn[data-os]").forEach((b) => b.classList.toggle("active", b.dataset.os === m)); updateBadge(); renderList(); }
+    */
     function syncDrillButton() {
       const b = document.getElementById("drillToggleBtn");
       b.textContent = drillMode ? "相談会訓練モード 答を表示（隠す解除）" : "相談会訓練モード 答を隠すON";
@@ -422,6 +457,7 @@
       if (sb) { sb.textContent = shuffleMode ? "シャッフル：ON" : "シャッフル：OFF"; sb.classList.toggle("active", shuffleMode); }
       const nb = document.getElementById("nextShuffleBtn");
       if (nb) { nb.style.display = shuffleMode ? "inline-flex" : "none"; }
+      document.body.classList.toggle("is-shuffle", shuffleMode);
     }
     function resetShuffleState() {
       shuffledOrder = [];
@@ -475,7 +511,6 @@
       renderList();
     }
     function revealAnswer(no) { revealedSet.add(no); renderList(no); }
-    function selectOs(m) { currentOsMode = m; document.querySelectorAll(".pill-btn[data-os]").forEach((b) => b.classList.toggle("active", b.dataset.os === m)); updateBadge(); renderList(); }
     function selectTab(t) { if (shuffleMode) { shuffleMode = false; resetShuffleState(); syncDrillButton(); } currentTab = t; aggregateKey = ""; document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active")); document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === t)); renderList(); }
     function selectAggregateKey(key) { if (shuffleMode) { shuffleMode = false; resetShuffleState(); syncDrillButton(); }
       aggregateKey = aggregateKey === key ? "" : key;
@@ -500,11 +535,8 @@
       let p = "";
       if (item.osOnly === "android") {
         p = `<div class="path-box"><span class="path-label">Android 行き先（相談会体験QA・Androidのみ）</span>${item.androidPath ?? ""}</div>`;
-      } else if (currentOsMode === "both") {
-        p = `<div class="path-box"><span class="path-label">iPhone 行き先</span>${item.iosPath ?? ""}</div><div class="path-box"><span class="path-label">Android 行き先</span>${item.androidPath ?? ""}</div>`;
       } else {
-        const e = getEffectiveOs();
-        p = `<div class="path-box"><span class="path-label">${e === "android" ? "Android 行き先" : "iPhone 行き先"}</span>${(e === "android" ? item.androidPath : item.iosPath) ?? ""}</div>`;
+        p = `<div class="path-box"><span class="path-label">iPhone 行き先</span>${item.iosPath ?? ""}</div><div class="path-box"><span class="path-label">Android 行き先</span>${item.androidPath ?? ""}</div>`;
       }
       return `${p}${item.point ? `<div class="point-box"><span class="point-label">対応のポイント</span>${item.point}</div>` : ""}${item.note ? `<div class="note-text">${item.note}</div>` : ""}`;
     }
@@ -524,7 +556,7 @@
         return x.tab === currentTab;
       });
       const shuffleSuffix = shuffleNotice ? `（${shuffleNotice}）` : "";
-      l.textContent = aggregateKey ? `集約表示：${filtered.length}件` : isShuffleFlat ? `シャッフル出題：全範囲から${filtered.length}件${shuffleSuffix}` : searchQuery ? `検索結果：${filtered.length}件` : `${filtered.length}件表示`;
+      l.textContent = aggregateKey ? `検索キー表示：${filtered.length}件` : isShuffleFlat ? `シャッフル出題：全範囲から${filtered.length}件${shuffleSuffix}` : searchQuery ? `検索結果：${filtered.length}件` : `${filtered.length}件表示`;
       if (!filtered.length) { c.innerHTML = `<div class="empty-msg">該当する項目がありません。</div>`; return; }
       if (isShuffleFlat) {
         c.innerHTML = filtered.map((item, idx) => {
@@ -595,6 +627,7 @@
     }
     function selectStatusFilter(s) { statusFilter = s; document.querySelectorAll(".filter-bar .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.status === s)); renderFeedbackList(); }
     function renderFeedbackList() {
+      syncUnrepliedBadge();
       const listEl = document.getElementById("fbList");
       if (!isAdminLoggedIn && emergencyStopped) { listEl.innerHTML = `<div class="note-text">現在、緊急表示停止中のため投稿一覧を非表示にしています。</div>`; return; }
       const filtered = feedbackItems.filter((it) => {
@@ -633,7 +666,6 @@
       const adminMsg = document.getElementById("adminMsg");
       const res = await fetch(`${FEEDBACK_API_URL}/${id}`, { method: "PATCH", headers: adminHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) });
       if (!res.ok) { const t = await res.text().catch(() => ""); adminMsg.className = "fb-msg error"; adminMsg.textContent = `更新に失敗しました（HTTP ${res.status} ${t}）。`; return false; }
-      // 【修正】正常レスポンス確認後にすぐ返信欄をクリア
       if (clearReplyOnSuccess) {
         pendingAdminReplyClearIds.add(id);
         clearAdminReplyInput(id);
@@ -695,7 +727,6 @@
           const data = await res.json().catch(() => ({}));
           if (res.status === 429) { msg.classList.add("error"); msg.textContent = "連続投稿の制限中です。しばらく待ってから再試行してください。"; return; }
           if (!res.ok) { msg.classList.add("error"); msg.textContent = `送信に失敗しました（${data.error || data.message || res.status}）。`; return; }
-          // 【修正】DBから正常なJSONが返った直後に必ず入力欄をクリア
           clearUserCommentInput();
           if (isAdminLoggedIn) await loadAdminList();
           else await loadFeedbackList();
@@ -705,7 +736,7 @@
       });
     }
     document.addEventListener("DOMContentLoaded", async () => {
-      detectedOs = detectDeviceOs(); syncDrillButton(); updateBadge(); renderList(); syncBodyCount(); initFeedbackForm();
+      syncTotalQaCount(); syncDrillButton(); renderList(); syncBodyCount(); initFeedbackForm();
       const savedToken = loadAdminSession();
       if (savedToken) { const ok = await loadAdminList(savedToken); if (!ok) await loadFeedbackList(); }
       else { await loadFeedbackList(); }
