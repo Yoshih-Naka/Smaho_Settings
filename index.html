@@ -143,8 +143,9 @@
       <div class="sub-bar">
         <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">相談会訓練モード 答を隠すON</button>
         <button type="button" id="shuffleBtn" class="pill-btn" onclick="toggleShuffleMode()">シャッフル：OFF</button>
+        <button type="button" id="nextShuffleBtn" class="pill-btn" style="display:none;" onclick="drawNextShuffle5()">次の5件</button>
       </div>
-      <div class="note-text" style="margin:0 0 8px;">※シャッフルON：全範囲から5問をランダム出題（カテゴリ見出しなし・検索を自動クリア）</div>
+      <div class="note-text" style="margin:0 0 8px;">※シャッフルON：全範囲から5問をランダム出題（OFFで履歴リセット・端数時は残り件数を表示）</div>
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="settings" onclick="selectTab('settings')">基本操作・設定</button>
         <button type="button" class="tab-btn" data-tab="line" onclick="selectTab('line')">LINEの使い方</button>
@@ -352,6 +353,8 @@
 ];
     let currentTab = "settings", currentOsMode = "auto", detectedOs = "ios", searchQuery = "", aggregateKey = "", drillMode = false, shuffleMode = false;
     let shuffledOrder = [];
+    const usedShuffleNos = new Set();
+    let shuffleNotice = "";
     const revealedSet = new Set();
     let statusFilter = "ALL", adminToken = "", isAdminLoggedIn = false, emergencyStopped = false, feedbackItems = [];
     const pendingAdminReplyClearIds = new Set();
@@ -415,6 +418,41 @@
       b.classList.toggle("active", drillMode);
       const sb = document.getElementById("shuffleBtn");
       if (sb) { sb.textContent = shuffleMode ? "シャッフル：ON" : "シャッフル：OFF"; sb.classList.toggle("active", shuffleMode); }
+      const nb = document.getElementById("nextShuffleBtn");
+      if (nb) { nb.style.display = shuffleMode ? "inline-flex" : "none"; }
+    }
+    function resetShuffleState() {
+      shuffledOrder = [];
+      usedShuffleNos.clear();
+      shuffleNotice = "";
+    }
+    function drawNextShuffle5() {
+      const total = QA_DATA.length;
+      if (!total) { shuffledOrder = []; shuffleNotice = ""; return; }
+      let remainingNos = QA_DATA.map((x) => x.no).filter((no) => !usedShuffleNos.has(no));
+      let cycled = false;
+      if (remainingNos.length === 0) {
+        usedShuffleNos.clear();
+        remainingNos = QA_DATA.map((x) => x.no);
+        cycled = true;
+      }
+      for (let i = remainingNos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remainingNos[i], remainingNos[j]] = [remainingNos[j], remainingNos[i]];
+      }
+      const picked = remainingNos.slice(0, 5);
+      picked.forEach((no) => usedShuffleNos.add(no));
+      shuffledOrder = picked;
+      const leftAfter = total - usedShuffleNos.size;
+      if (cycled) {
+        shuffleNotice = "1周完了・リセットしました";
+      } else if (leftAfter > 0 && leftAfter < 5) {
+        shuffleNotice = `あと残り${leftAfter}問です`;
+      } else if (leftAfter === 0) {
+        shuffleNotice = "全件消化しました（次はリセット）";
+      } else {
+        shuffleNotice = "";
+      }
     }
     function toggleDrillMode() { drillMode = !drillMode; revealedSet.clear(); syncDrillButton(); renderList(); }
     function toggleShuffleMode() {
@@ -425,23 +463,18 @@
         searchQuery = "";
         aggregateKey = "";
         document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active"));
-
-        shuffledOrder = QA_DATA.map((x) => x.no);
-        for (let i = shuffledOrder.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [shuffledOrder[i], shuffledOrder[j]] = [shuffledOrder[j], shuffledOrder[i]];
-        }
-        shuffledOrder = shuffledOrder.slice(0, 5);
+        usedShuffleNos.clear();
+        drawNextShuffle5();
       } else {
-        shuffledOrder = [];
+        resetShuffleState();
       }
       syncDrillButton();
       renderList();
     }
     function revealAnswer(no) { revealedSet.add(no); renderList(no); }
     function selectOs(m) { currentOsMode = m; document.querySelectorAll(".pill-btn[data-os]").forEach((b) => b.classList.toggle("active", b.dataset.os === m)); updateBadge(); renderList(); }
-    function selectTab(t) { currentTab = t; aggregateKey = ""; document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active")); document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === t)); renderList(); }
-    function selectAggregateKey(key) {
+    function selectTab(t) { if (shuffleMode) { shuffleMode = false; resetShuffleState(); syncDrillButton(); } currentTab = t; aggregateKey = ""; document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active")); document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === t)); renderList(); }
+    function selectAggregateKey(key) { if (shuffleMode) { shuffleMode = false; resetShuffleState(); syncDrillButton(); }
       aggregateKey = aggregateKey === key ? "" : key;
       document.querySelectorAll(".key-btn").forEach((b) => b.classList.toggle("active", b.dataset.key === aggregateKey));
       renderList(null, aggregateKey ? [aggregateKey] : []);
@@ -487,7 +520,8 @@
         if (searchQuery || isShuffleFlat) return true;
         return x.tab === currentTab;
       });
-      l.textContent = aggregateKey ? `集約表示：${filtered.length}件` : isShuffleFlat ? `シャッフル出題：全範囲から${filtered.length}件` : searchQuery ? `検索結果：${filtered.length}件` : `${filtered.length}件表示`;
+      const shuffleSuffix = shuffleNotice ? `（${shuffleNotice}）` : "";
+      l.textContent = aggregateKey ? `集約表示：${filtered.length}件` : isShuffleFlat ? `シャッフル出題：全範囲から${filtered.length}件${shuffleSuffix}` : searchQuery ? `検索結果：${filtered.length}件` : `${filtered.length}件表示`;
       if (!filtered.length) { c.innerHTML = `<div class="empty-msg">該当する項目がありません。</div>`; return; }
       if (isShuffleFlat) {
         c.innerHTML = filtered.map((item, idx) => {
