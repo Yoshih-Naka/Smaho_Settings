@@ -270,9 +270,9 @@
       { id: "basic", label: "基本操作・画面・音声" },
       { id: "camera", label: "カメラ・写真・共有" },
       { id: "network", label: "通信・Wi-Fi・Bluetooth・GPS・電池" },
-      { id: "apps", label: "アプリ管理・検索・印刷・移動" },
+      { id: "apps", label: "アプリ管理・検索・印刷・Googleドライブ・移動" },
       { id: "line", label: "LINEの使い方" },
-      { id: "safety", label: "安全・ロック・Google Drive ・トラブル対応" },
+      { id: "safety", label: "安全・ロック・トラブル対応" },
       { id: "myna", label: "マイナポータル・マイナンバーカード" },
       { id: "tokyoapp", label: "東京アプリ生活応援事業～2027.4.1" },
     ];
@@ -377,7 +377,7 @@
       {"no": 977, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "android", "q": "Android端末でPIN＋指紋、PIN＋顔認証等の端末ロック機能があるスマホ(Android 12以上)の設定で、生体認証は必ずしないといけないのか?", "iosPath": "", "androidPath": "必須ではない。まずPINのみで完了し、必要なら後から生体認証を追加する", "point": "相談時間内に無理に指紋・顔認証を通そうとしない。", "note": ""}
     ,
       {"no": 970, "tab": "settings", "cat": "network", "kind": "field", "osOnly": "android", "q": "GPSをオフにしたらスマホを紛失した際に探せなくなるか? 自分が監視されているようで、どうなるか知りたい。", "iosPath": "（Androidのみ対象。iPhoneの「探す」等も位置情報設定を確認）", "androidPath": "オフにした最後の位置までは辿れる可能性はあるが、絶対ではない。GPSは紛失時の探索が主目的ではなく、地図などの検索に不可欠。", "point": "高齢者は積極的に見守りのためにもGPSはオンにすることを推奨する説明を行なう。", "note": "この相談者は紛失時を懸念しているが、そもそも端末ロックをしていなかったフリーの状態。紛失時を想定した端末ロックの重要度を理解させる。No.978参照（高齢者の端末ロック）。"},
-      {"no": 969, "tab": "other", "cat": "safety", "kind": "field", "osOnly": "", "q": "スマホのGoogleドライブが開きたい。合わせて、使い方を知りたい", "iosPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "androidPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "point": "スマホからの印刷にアプリを利用している場合、併存が不可能なため相談者に結論は委ねる（設定変更などでは回避できない）。", "note": "この相談者は相談内容を隠して2人分の枠を使って、Googleドライブを仕事で使って楽をしたいという相談意図があった。スマホ相談会の対象外として打ち切り。スマホでドライブが開くまでが相談応答可能範囲。業務利用の目的外相談者に注意。"}
+      {"no": 969, "tab": "settings", "cat": "apps", "kind": "field", "osOnly": "", "q": "スマホのGoogleドライブが開きたい。合わせて、使い方を知りたい", "iosPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "androidPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "point": "スマホからの印刷にアプリを利用している場合、併存が不可能なため相談者に結論は委ねる（設定変更などでは回避できない）。", "note": "この相談者は相談内容を隠して2人分の枠を使って、Googleドライブを仕事で使って楽をしたいという相談意図があった。スマホ相談会の対象外として打ち切り。スマホでドライブが開くまでが相談応答可能範囲。業務利用の目的外相談者に注意。Google Driveの使い方はファイル、権限など深く広い。スマホの相談範囲を逸脱している。 "}
     ];
     let currentTab = "settings", currentOsMode = "both", detectedOs = "ios", searchQuery = "", aggregateKey = "", drillMode = false, shuffleMode = false, shuffleAppendMode = false;
     let shuffledOrder = [];
