@@ -98,6 +98,12 @@
     .point-box { margin-top: 7px; padding: 7px 9px; border-radius: 8px; background: var(--point-bg); border: 1px solid var(--point-border); font-size: 0.74rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
     .point-label { display: inline-block; font-size: 0.68rem; font-weight: 800; color: var(--muted); margin-right: 6px; }
     .note-text { margin-top: 6px; font-size: 0.74rem; color: var(--muted); overflow-wrap: anywhere; }
+    .mini-table-wrap { margin-top: 8px; }
+    .mini-table-title { font-size: 0.7rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    table.mini-qa-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; table-layout: fixed; word-break: break-word; background: #fff; }
+    table.mini-qa-table th, table.mini-qa-table td { border: 1px solid var(--border); padding: 5px 6px; vertical-align: top; text-align: left; }
+    table.mini-qa-table th { background: #f8fafc; color: #334155; font-weight: 800; }
+    table.mini-qa-table tr.is-current td { background: var(--primary-soft); }
     .empty-msg { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 12px; text-align: center; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
     details.feedback-fold { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-top: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); overflow: hidden; }
     summary.feedback-summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; cursor: pointer; font-size: 0.96rem; font-weight: 800; color: var(--enji); background: #fff; }
@@ -144,19 +150,7 @@
           <span class="ver-big">Ver.7.7<br><span id="verDateLabel" class="ver-date">更新: 2026.12.24 ※予告なく内容は改定します</span></span>
         </div>
         <span id="totalQaCount" class="total-qa-badge">収録QA総件数 0件</span>
-        <!-- 機種判定解除（Ver.7.7）
-        <span id="deviceBadge" class="device-badge">確認中</span>
-        -->
       </div>
-      <!-- 機種判定・OS切替バー解除（Ver.7.7）
-      <div class="os-bar">
-        <span class="os-label">機種表示：</span>
-        <button type="button" class="pill-btn active" data-os="auto" onclick="selectOs('auto')">自動判定</button>
-        <button type="button" class="pill-btn" data-os="ios" onclick="selectOs('ios')">iPhone</button>
-        <button type="button" class="pill-btn" data-os="android" onclick="selectOs('android')">Android</button>
-        <button type="button" class="pill-btn" data-os="both" onclick="selectOs('both')">両方</button>
-      </div>
-      -->
       <div class="sub-bar">
         <button type="button" id="drillToggleBtn" class="drill-btn" onclick="toggleDrillMode()">相談会訓練モード 答を隠すON</button>
         <button type="button" id="shuffleBtn" class="pill-btn" onclick="toggleShuffleMode()">シャッフル：OFF</button>
@@ -276,6 +270,46 @@
       { id: "myna", label: "マイナポータル・マイナンバーカード" },
       { id: "tokyoapp", label: "東京アプリ生活応援事業～2027.4.1" },
     ];
+    const TABLE_BLOCKS = {
+      pin: {
+        title: "PIN・パスキー比較表（980 / 976 / 986 / 981）",
+        headers: ["No.", "操作・条件", "鍵・結論"],
+        rows: [
+          { no: 980, c1: "PIN削除（「なし」）", c2: "NG・鍵破棄・やり直し" },
+          { no: 976, c1: "同一PIN再設定", c2: "復旧不可・再登録" },
+          { no: 986, c1: "PIN変更・桁増し", c2: "OK・鍵継承" },
+          { no: 981, c1: "ロック解除・土台", c2: "PW画面へ強制遷移" }
+        ]
+      },
+      myna: {
+        title: "マイナ読取・ブラウザ早見表（999〜994）",
+        headers: ["No.", "iPhone", "Android"],
+        rows: [
+          { no: 999, c1: "Safari/Chrome", c2: "Chrome" },
+          { no: 998, c1: "標準NFC", c2: "NFC ON" },
+          { no: 997, c1: "外す・レンズ横", c2: "外す・横/中央" },
+          { no: 996, c1: "裏返し置き", c2: "裏返し/位置調整" },
+          { no: 995, c1: "垂直に当てる", c2: "垂直/並行" },
+          { no: 994, c1: "一時切替", c2: "Chrome切替" }
+        ]
+      },
+      desk: {
+        title: "窓口・暗証番号早見表（990〜993 / 972）",
+        headers: ["No.", "窓口・手段", "補足"],
+        rows: [
+          { no: 990, c1: "0120-95-0178", c2: "制度/紛失別番号" },
+          { no: 991, c1: "03-6901-7979", c2: "9:00〜19:00" },
+          { no: 992, c1: "03-6901-7979", c2: "991と共通" },
+          { no: 993, c1: "店舗/郵送(151)", c2: "健保証不可" },
+          { no: 972, c1: "翌日解除/151", c2: "Web不可" }
+        ]
+      }
+    };
+    const QA_TABLE_MAP = {
+      980: "pin", 976: "pin", 986: "pin", 981: "pin",
+      999: "myna", 998: "myna", 997: "myna", 996: "myna", 995: "myna", 994: "myna",
+      990: "desk", 991: "desk", 992: "desk", 993: "desk", 972: "desk"
+    };
     const QA_DATA = [
       {"no": 1, "tab": "settings", "cat": "basic", "q": "文字を大きく・見やすくしたい（画面上のフォントサイズを大きくしたい）", "iosPath": "「設定」 ＞ 「画面表示と明るさ」 ＞ 「文字を太くする」をオン ／ 「テキストサイズを変更」のスライダーで調整", "androidPath": "「設定」 ＞ 「ディスプレイ」 ＞ 「表示サイズとテキスト」 ＞ 「テキストを太字にする」をオン ／ 「フォントサイズ」のスライダーで調整", "point": "本質的に何に困っているかを把握するために相談内容 深掘りヒアリング。文字サイズ＋太さ変更で読みやすくなる場合あり。", "note": ""},
       {"no": 2, "tab": "settings", "cat": "basic", "q": "「『あいう』と打とうとしても『あああ』となる」⇒キーボード入力のコツを知りたい", "iosPath": "トグル入力：画面は軽く触る（強く押すとフリックになりやすい）／フリック入力：入力方向へスワイプ（例：「い」は「あ」をタップし指を離さず左へスワイプ）・長押しで候補表示", "androidPath": "トグル入力：軽くタッチ、タップ間隔が空くと別文字認識になる場合あり／フリック入力：方向へスワイプ・長押しで候補表示", "point": "「ゆっくりでも大丈夫ですよ」など安心する声かけ。必修教材「3. スマートフォンの基本操作」参照。", "note": ""},
@@ -346,36 +380,35 @@
       {"no": 67, "tab": "other", "cat": "apps", "q": "「電車に乗るとき切符を買うのが手間。スマホでピッとしたい」⇒ICカードをスマホに登録したい", "iosPath": "交通系ICカードアプリをインストール ＞ アプリを起動し画面の案内に沿って登録（※カード登録や紐づけにクレカ登録等が必要になる場合あり）", "androidPath": "交通系ICカードアプリをインストール ＞ アプリを起動し画面の案内に沿って登録（※カード登録や紐づけにクレカ登録等が必要になる場合あり）", "point": "原則、各交通系ICのサポート窓口やHP案内に留める。チャージ方法は相談者に決めてもらい、ICカード発行や対面案内ができる駅員への相談も安心につながる。", "note": ""},
       {"no": 68, "tab": "other", "cat": "apps", "q": "「タクシーを呼びたい」⇒タクシーアプリの使い方を知りたい", "iosPath": "タクシーアプリをインストール ＞ 初期設定 ＞ 乗車場所・目的地入力方法やキャンセル方法等を案内", "androidPath": "タクシーアプリをインストール ＞ 初期設定 ＞ 乗車場所・目的地入力方法やキャンセル方法等を案内", "point": "電話番号やクレカ登録が必要になる場合があるため本人に登録してもらうか追って登録してもらい、個人情報は「見ない・操作しない」。誤配車時は落ち着いてキャンセル方法を伝える。補助教材「2. タクシーアプリ『GO』の使い方」参照。", "note": ""},
       {"no": 69, "tab": "other", "cat": "apps", "q": "「スマホ内の資料を印刷したい」", "iosPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "androidPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "point": "使用しているPCやネットワークプリントのアプリによって操作方法が異なるため、相談者の状況をよく聞いて対応する。", "note": ""},
-      {"no": 999, "tab": "other", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナアプリがデジタル庁のバージョンUP(2026.8)で使えない。マイナポータルにアクセスできなくなってしまった", "iosPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Safari または Chrome に変更", "androidPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Chrome に変更", "point": "通常使うブラウザの切替でマイナアプリを開き、赤枠の警告メッセージが消えたことを確認する。", "note": "※再インストールはブラウザ変更でも直らない場合のみ実施。赤枠で「ブラウザの設定を確認してください／（エラー番号：EDZ214）」が出たら上記の設定変更を行う。"},
-      {"no": 998, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（基本設定）", "iosPath": "設定不要（iPhone 7以降はNFC標準搭載）。ケース・磁気・電波干渉・位置と向きを確認", "androidPath": "NFCをONにする。設定＞接続済みのデバイス＞接続の設定（機種により「NFC／おサイフケータイ」「NFCと非接触決済」）。上部スワイプのクイック設定も確認", "point": "Androidは設定上部で「NFC」「おサイフ」検索が早い。iPhoneは7以降NFC搭載。", "note": ""},
-      {"no": 997, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（読み取り環境と位置）", "iosPath": "ケースを外し、NFC位置（レンズ横）を確認。FeliCaマークはなし。金属机は避ける", "androidPath": "ケースを外し、NFC位置（レンズ横または本体中央）を確認。金属机・厚手／磁性ケースは避ける", "point": "ケースを外してNFC／FeliCa位置を相談者と確認する。", "note": ""},
-      {"no": 996, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方①）", "iosPath": "スマホ裏とカード裏を合わせ、カードを裏返して置く。表向きの方が読める場合あり", "androidPath": "スマホ裏とカード裏を合わせ、カードを裏返して置く。読めないときは表向き・位置ずらしを試す", "point": "裏返し置きは目隠しにもなる。Safari優先で読込高速化（「設定」＞「アプリ」＞「通常使うブラウザ」）。", "note": ""},
-      {"no": 995, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方②）", "iosPath": "レンズ横にカードと本体を垂直に当てる", "androidPath": "レンズ横に垂直に当てる、または本体と並行に置く", "point": "裏表・上下・位置で反応が変わるためNo.996も確認。", "note": ""},
-      {"no": 994, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（推奨ブラウザに変更）", "iosPath": "通常使うブラウザをSafariまたはChromeへ一時変更（「設定」＞「アプリ」）", "androidPath": "通常使うブラウザをChromeへ一時変更（「設定」＞「アプリ」）", "point": "外部・独自ブラウザの詰まりを回避するため一時切替。", "note": ""},
-      {"no": 980, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロック→マイナアプリ利用登録→東京アプリ登録後、ロックのPINを削除したら？", "iosPath": "【原則削除しない】パスコードも東京アプリ内パスキーも維持（「設定」＞「Face ID／Touch IDとパスコード」）", "androidPath": "【原則削除しない】PIN・パターン・パスワードも東京アプリ内パスキーも維持（「設定」＞「セキュリティとプライバシー」＞「画面ロック」）", "point": "PIN削除でOS保護基盤が崩れ、再ログイン不能・全設定やり直しに直結。同一PIN再設定でも復元不可（メアドからやり直し）。", "note": "PINは紙メモ控え・解除練習5回・親族共有を推奨。アカウント削除しない限り有効期限内のポイントは消失しない。"},
-      {"no": 976, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックのPINを削除してマイナアプリ・東京アプリに不具合が出た場合、同一のPINを再設定すれば解消するか？", "iosPath": "解消しない。登録時のOS暗号キーが消失しているため、両アプリを再設定し直す", "androidPath": "解消しない。登録時のOS暗号キーが消失しているため、両アプリを再設定し直す", "point": "東京アプリ内パスキーも削除しない。同一PIN再登録では元の鍵は戻らない。", "note": "両アプリの再設定が完了するまで同一PIN再登録は機能しない。"},
-      {"no": 986, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックのPINを変更したり桁数を増やしても、マイナアプリ・東京アプリに不具合は出ないか？", "iosPath": "出ない。OS暗号キーが継承されるため、生体認証の変更も含め継続利用できる", "androidPath": "出ない。OS暗号キーが継承されるため、生体認証の変更も含め継続利用できる", "point": "削除せず「変更・桁数増・生体認証変更」なら問題なし。", "note": "ロック解除・削除はせず変更操作のみ行う。"},
-      {"no": 981, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックはパスキーの土台か？／削除・解除でパスワード画面に強制遷移するか？", "iosPath": "土台であり、削除・解除で強制遷移する。未設定パスワードを求められログイン不能になる", "androidPath": "土台であり、削除・解除で強制遷移する。未設定パスワードを求められログイン不能になる", "point": "「端末ロックもパスキーも消さない」で終えないと再クレームにつながる。", "note": "2026.10.30改定で端末ロック基盤のパスキー運用が基本。No.978に沿って維持する。"},
-      {"no": 982, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] iPhoneのパスキー登録で「Google」と「カギマーク」が出て進まない", "iosPath": "「カギマーク」（iOS/Appleパスキー）へチェックを入れ直し、Face ID等で認証する", "androidPath": "端末標準の認証プロバイダを選び、生体認証または画面ロックで認証する", "point": "Google側への保存とは限らない。黒背景に複数色の鍵（iOS認証）へ戻す。", "note": ""},
-      {"no": 983, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリをメールアドレスを変えて2回登録した場合は？", "iosPath": "カード読取時にエラーになり進めない（別アカウント・他端末で認証済み扱い）", "androidPath": "カード読取時にエラーになり進めない（別アカウント・他端末で認証済み扱い）", "point": "別メアドでの二重登録は不可。", "note": ""},
-      {"no": 975, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリでポイントをもらうためにマイナアプリのインストール・設定が必須ですか?", "iosPath": "必須。バージョンアップ後のマイナアプリ利用登録が前提基盤", "androidPath": "必須。バージョンアップ後のマイナアプリ利用登録が前提基盤", "point": "従来のデジタル認証アプリに代わりマイナアプリが必須。", "note": "青い歯車のデジタル認証アプリは最後に削除してよい。"},
-      {"no": 971, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリとマイナアプリのインストール順はありますか？", "iosPath": "順番はありません。両方ともマイナカード認証と設定が完了すると、生活応援事業のポイント申請バナーが表示されます", "androidPath": "順番はありません。両方ともマイナカード認証と設定が完了すると、生活応援事業のポイント申請バナーが表示されます", "point": "制度上はどちらが先でも問題ない。手戻りを減らすならマイナアプリ先行がスムーズ（No.984参照）。", "note": ""},
-      {"no": 974, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカード(プラスチック)をスマホに搭載したくない。どうしてマイナアプリを登録・設定するのですか?", "iosPath": "搭載は不要。本人確認基盤としてマイナアプリの利用登録のみが必須", "androidPath": "搭載は不要。本人確認基盤としてマイナアプリの利用登録のみが必須", "point": "スマホ搭載と利用登録は別機能。", "note": "スマホ搭載する場合のみiOS 18.5以上／Android 12以上（2026.12現在）。"},
-      {"no": 984, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの登録・設定からポイント取得までの最短手順は？", "iosPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "androidPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "point": "マイナアプリ先行で手戻りを防ぐ。NFCはおサイフケータイ／FeliCa相当の近距離無線通信。", "note": "東京アプリから始めるとダウンロード・同意画面で手戻りしやすい。"},
-      {"no": 985, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 暗証番号の入力欄で手が止まり、画面とにらめっこになる", "iosPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "androidPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "point": "郵便番号を枠に書く感覚と伝えると分かりやすい。", "note": ""},
-      {"no": 987, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードの暗証番号について聞かれる", "iosPath": "相談会対象外。住民票のある市区町村窓口へ案内して終了", "androidPath": "相談会対象外。住民票のある市区町村窓口へ案内して終了", "point": "深追いすると相談時間が圧迫されるため窓口誘導で切り上げる。", "note": ""},
-      {"no": 988, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない①", "iosPath": "交換済みの可能性が高い（カード認証につき1回のみ）。交換履歴を示して終了", "androidPath": "交換済みの可能性が高い（カード認証につき1回のみ）。交換履歴を示して終了", "point": "会場・日程・端末を変えても二重申込は不可。追加手続きは行わない旨を明確に伝えてご帰宅いただく。", "note": ""},
-      {"no": 989, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない②（例外）", "iosPath": "表示位置ズレの可能性。最下部までスクロールするか、ホームへ戻って再確認", "androidPath": "表示位置ズレの可能性。最下部までスクロールするか、ホームへ戻って再確認", "point": "「生活応援」→「申し込み」の順を確認。先に交換済み有無を点検（No.988参照）。", "note": ""},
-      {"no": 973, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] ポイント交換直後に各決済事業者アプリに反映されず相談者が焦る", "iosPath": "決済アプリを開き、画面を何度か下に引いて（ぐるぐる）を出現させて更新する", "androidPath": "決済アプリを開き、画面を何度か下に引いて（ぐるぐる）を出現させて更新する", "point": "付与済画面を指さして安心させ、引き下げ更新で通信を促す。", "note": "PayPayはポイント残高を使うスイッチONを確認。"},
-      {"no": 990, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードのデジタル庁問い合わせ先は？", "iosPath": "0120-95-0178（音声案内1〜6）／制度・マイナポータル：050-3816-9405／紛失・盗難・一時停止：050-3818-1250", "androidPath": "0120-95-0178（音声案内1〜6）／制度・マイナポータル：050-3816-9405／紛失・盗難・一時停止：050-3818-1250", "point": "一般・制度（050-3816-9405）と紛失・一時停止（050-3818-1250）を使い分ける。", "note": ""},
-      {"no": 991, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの問い合わせ先は？", "iosPath": "03-6901-7979／050-5846-4006（9:00〜19:00・土日祝対応）", "androidPath": "03-6901-7979／050-5846-4006（9:00〜19:00・土日祝対応）", "point": "公式サイトヘッダーの「問合せ」からもアクセス可能。", "note": ""},
-      {"no": 992, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの対面サポート予約電話番号は？", "iosPath": "03-6901-7979", "androidPath": "03-6901-7979", "point": "対面サポート予約は 03-6901-7979。", "note": ""},
-      {"no": 993, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 【ドコモ NW暗証番号復旧無料】東京ポイント→dポイント交換でID・パスワード・ネットワーク暗証番号がわからない", "iosPath": "①店舗で再登録（無料・要予約＋原本）／②郵送確認（無料・本人から151または0120-800-000）", "androidPath": "①店舗で再登録（無料・要予約＋原本）／②郵送確認（無料・本人から151または0120-800-000）", "point": "NW暗証番号復旧→dアカウント復旧→連携→交換。店頭での交換代行は有料扱いになる恐れあり。", "note": "2025.12.2以降、健康保険証は不可。カード持参時は署名用PW（6〜16桁）確認。代理人は双方原本＋委任状。"},
-      {"no": 972, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] ドコモのネットワーク暗証番号の回復方法は？", "iosPath": "①翌日0時以降に再入力（自動解除）／②電話で郵送通知依頼（151・0120-800-000、ahamoは0120-087-360）", "androidPath": "①翌日0時以降に再入力（自動解除）／②電話で郵送通知依頼（151・0120-800-000、ahamoは0120-087-360）", "point": "Web申込不可。郵送到着まで数日かかる。", "note": "住所古い・SMS拒否・発信者番号通知操作によるロックは店頭再登録が必要。"},
+      {"no": 999, "tab": "other", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナアプリがデジタル庁のバージョンUP(2026.8)で使えない。マイナポータルにアクセスできなくなってしまった", "iosPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Safari または Chrome に変更", "androidPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Chrome に変更", "point": "通常使うブラウザの切替でマイナアプリを開き、赤枠の警告メッセージが消えたことを確認する。", "note": "※再インストールはブラウザ変更でも直らない場合のみ実施。赤枠で「ブラウザの設定を確認してください／（エラー番号：EDZ214）」が出たら上記の設定変更を行う。関連：No.994／No.998"},
+      {"no": 998, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（基本設定）", "iosPath": "設定不要（iPhone 7以降はNFC標準搭載）。ケース・磁気・電波干渉・位置と向きを確認", "androidPath": "NFCをONにする。設定＞接続済みのデバイス＞接続の設定（機種により「NFC／おサイフケータイ」「NFCと非接触決済」）。上部スワイプのクイック設定も確認", "point": "Androidは設定上部で「NFC」「おサイフ」検索が早い。iPhoneは7以降NFC搭載。", "note": "関連：No.997／No.996／No.995／No.999"},
+      {"no": 997, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（読み取り環境と位置）", "iosPath": "ケースを外し、NFC位置（レンズ横）を確認。FeliCaマークはなし。金属机は避ける", "androidPath": "ケースを外し、NFC位置（レンズ横または本体中央）を確認。金属机・厚手／磁性ケースは避ける", "point": "ケースを外してNFC／FeliCa位置を相談者と確認する。", "note": "関連：No.998／No.996／No.995"},
+      {"no": 996, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方①）", "iosPath": "スマホ裏とカード裏を合わせ、カードを裏返して置く。表向きの方が読める場合あり", "androidPath": "スマホ裏とカード裏を合わせ、カードを裏返して置く。読めないときは表向き・位置ずらしを試す", "point": "裏返し置きは目隠しにもなる。Safari優先で読込高速化（「設定」＞「アプリ」＞「通常使うブラウザ」）。", "note": "関連：No.997／No.995／No.994"},
+      {"no": 995, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方②）", "iosPath": "レンズ横にカードと本体を垂直に当てる", "androidPath": "レンズ横に垂直に当てる、または本体と並行に置く", "point": "裏表・上下・位置で反応が変わるためNo.996も確認。", "note": "関連：No.998／No.997／No.996"},
+      {"no": 994, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（推奨ブラウザに変更）", "iosPath": "通常使うブラウザをSafariまたはChromeへ一時変更（「設定」＞「アプリ」）", "androidPath": "通常使うブラウザをChromeへ一時変更（「設定」＞「アプリ」）", "point": "外部・独自ブラウザの詰まりを回避するため一時切替。", "note": "※赤枠でEDZ214が出る場合は No.999 を参照。関連：No.998／No.996"},
+      {"no": 980, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロック→マイナアプリ利用登録→東京アプリ登録後、ロックのPINを削除したら？", "iosPath": "【原則削除しない】パスコードも東京アプリ内パスキーも維持（「設定」＞「Face ID／Touch IDとパスコード」）", "androidPath": "【原則削除しない】PIN・パターン・パスワードも東京アプリ内パスキーも維持（「設定」＞「セキュリティとプライバシー」＞「画面ロック」）", "point": "PIN削除でOS保護基盤が崩れ、再ログイン不能・全設定やり直しに直結。同一PIN再設定でも復元不可（メアドからやり直し）。", "note": "PINの紙メモ控え・解除練習5回に加え、信頼できる親族へ電話・メール・LINE等でPINを控えてもらうことを推奨。アカウント削除しない限り有効期限内のポイントは消失しない。関連：No.976／No.986／No.981"},
+      {"no": 976, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックのPINを削除してマイナアプリ・東京アプリに不具合が出た場合、同一のPINを再設定すれば解消するか？", "iosPath": "解消しない。登録時のOS暗号キーが消失しているため、両アプリを再設定し直す", "androidPath": "解消しない。登録時のOS暗号キーが消失しているため、両アプリを再設定し直す", "point": "東京アプリ内パスキーも削除しない。同一PIN再登録では元の鍵は戻らない。", "note": "両アプリの再設定が完了するまで同一PIN再登録は機能しない。関連：No.980（原則削除しない）／No.986（変更・桁増しはOK）／No.981"},
+      {"no": 986, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックのPINを変更したり桁数を増やしても、マイナアプリ・東京アプリに不具合は出ないか？", "iosPath": "出ない。OS暗号キーが継承されるため、生体認証の変更も含め継続利用できる", "androidPath": "出ない。OS暗号キーが継承されるため、生体認証の変更も含め継続利用できる", "point": "削除せず「変更・桁数増・生体認証変更」なら問題なし。", "note": "ロック解除・削除はせず変更操作のみ行う。関連：No.980（削除はNG）／No.976（同一PIN再設定は復旧不可）／No.981"},
+      {"no": 981, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 端末ロックはパスキーの土台か？／削除・解除でパスワード画面に強制遷移するか？", "iosPath": "土台であり、削除・解除で強制遷移する。未設定パスワードを求められログイン不能になる", "androidPath": "土台であり、削除・解除で強制遷移する。未設定パスワードを求められログイン不能になる", "point": "「端末ロックもパスキーも消さない」で終えないと再クレームにつながる。", "note": "2026.10.30改定で端末ロック基盤のパスキー運用が基本。No.980に沿って維持する。関連：No.976／No.986"},
+      {"no": 982, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] iPhoneのパスキー登録で「Google」と「カギマーク」が出て進まない", "iosPath": "「カギマーク」（iOS/Appleパスキー）へチェックを入れ直し、Face ID等で認証する", "androidPath": "端末標準の認証プロバイダを選び、生体認証または画面ロックで認証する", "point": "Google側への保存とは限らない。黒背景に複数色の鍵（iOS認証）へ戻す。", "note": "関連：No.981／No.980"},
+      {"no": 983, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリをメールアドレスを変えて2回登録した場合は？", "iosPath": "カード読取時にエラーになり進めない（別アカウント・他端末で認証済み扱い）", "androidPath": "カード読取時にエラーになり進めない（別アカウント・他端末で認証済み扱い）", "point": "別メアドでの二重登録は不可。", "note": "関連：No.984／No.988"},
+      {"no": 975, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリでポイントをもらうためにマイナアプリのインストール・設定が必須ですか?", "iosPath": "必須。バージョンアップ後のマイナアプリ利用登録が前提基盤", "androidPath": "必須。バージョンアップ後のマイナアプリ利用登録が前提基盤", "point": "従来のデジタル認証アプリに代わりマイナアプリが必須。", "note": "青い歯車のデジタル認証アプリは最後に削除してよい。関連：No.971／No.984"},
+      {"no": 971, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリとマイナアプリのインストール順はありますか？", "iosPath": "順番はありません。両方ともマイナカード認証と設定が完了すると、生活応援事業のポイント申請バナーが表示されます", "androidPath": "順番はありません。両方ともマイナカード認証と設定が完了すると、生活応援事業のポイント申請バナーが表示されます", "point": "制度上はどちらが先でも問題ない。手戻りを減らすならマイナアプリ先行がスムーズ（No.984参照）。", "note": "関連：No.984／No.975"},
+      {"no": 974, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカード(プラスチック)をスマホに搭載したくない。どうしてマイナアプリを登録・設定するのですか?", "iosPath": "搭載は不要。本人確認基盤としてマイナアプリの利用登録のみが必須", "androidPath": "搭載は不要。本人確認基盤としてマイナアプリの利用登録のみが必須", "point": "スマホ搭載と利用登録は別機能。", "note": "スマホ搭載する場合のみiOS 18.5以上／Android 12以上（2026.12現在）。関連：No.975"},
+      {"no": 984, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの登録・設定からポイント取得までの最短手順は？", "iosPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "androidPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "point": "マイナアプリ先行で手戻りを防ぐ。NFCはおサイフケータイ／FeliCa相当の近距離無線通信。", "note": "東京アプリから始めるとダウンロード・同意画面で手戻りしやすい。関連：No.971／No.975"},
+      {"no": 985, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 暗証番号の入力欄で手が止まり、画面とにらめっこになる", "iosPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "androidPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "point": "郵便番号を枠に書く感覚と伝えると分かりやすい。", "note": "関連：No.987"},
+      {"no": 987, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードの暗証番号について聞かれる", "iosPath": "相談会対象外。住民票のある市区町村窓口へ案内して終了", "androidPath": "相談会対象外。住民票のある市区町村窓口へ案内して終了", "point": "深追いすると相談時間が圧迫されるため窓口誘導で切り上げる。", "note": "関連：No.990／No.985"},
+      {"no": 988, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない①", "iosPath": "交換済みの可能性が高い（カード認証につき1回のみ）。交換履歴を示して終了", "androidPath": "交換済みの可能性が高い（カード認証につき1回のみ）。交換履歴を示して終了", "point": "会場・日程・端末を変えても二重申込は不可。追加手続きは行わない旨を明確に伝えてご帰宅いただく。", "note": "関連：No.989"},
+      {"no": 989, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない②（例外）", "iosPath": "表示位置ズレの可能性。最下部までスクロールするか、ホームへ戻って再確認", "androidPath": "表示位置ズレの可能性。最下部までスクロールするか、ホームへ戻って再確認", "point": "「生活応援」→「申し込み」の順を確認。先に交換済み有無を点検（No.988参照）。", "note": "関連：No.988"},
+      {"no": 973, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] ポイント交換直後に各決済事業者アプリに反映されず相談者が焦る", "iosPath": "決済アプリを開き、画面を何度か下に引いて（ぐるぐる）を出現させて更新する", "androidPath": "決済アプリを開き、画面を何度か下に引いて（ぐるぐる）を出現させて更新する", "point": "付与済画面を指さして安心させ、引き下げ更新で通信を促す。", "note": "PayPayはポイント残高を使うスイッチONを確認。関連：No.993"},
+      {"no": 990, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードのデジタル庁問い合わせ先は？", "iosPath": "0120-95-0178（音声案内1〜6）／制度・マイナポータル：050-3816-9405／紛失・盗難・一時停止：050-3818-1250", "androidPath": "0120-95-0178（音声案内1〜6）／制度・マイナポータル：050-3816-9405／紛失・盗難・一時停止：050-3818-1250", "point": "一般・制度（050-3816-9405）と紛失・一時停止（050-3818-1250）を使い分ける。", "note": "関連：No.991／No.992"},
+      {"no": 991, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの問い合わせ先は？", "iosPath": "03-6901-7979／050-5846-4006（9:00〜19:00・土日祝対応）", "androidPath": "03-6901-7979／050-5846-4006（9:00〜19:00・土日祝対応）", "point": "公式サイトヘッダーの「問合せ」からもアクセス可能。", "note": "関連：No.992／No.990"},
+      {"no": 992, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの対面サポート予約電話番号は？", "iosPath": "03-6901-7979", "androidPath": "03-6901-7979", "point": "対面サポート予約は 03-6901-7979。", "note": "問い合わせ窓口は No.991 と共通（9:00〜19:00・土日祝対応）。関連：No.991"},
+      {"no": 993, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 【ドコモ NW暗証番号復旧無料】東京ポイント→dポイント交換でID・パスワード・ネットワーク暗証番号がわからない", "iosPath": "①店舗で再登録（無料・要予約＋原本）／②郵送確認（無料・本人から151または0120-800-000）", "androidPath": "①店舗で再登録（無料・要予約＋原本）／②郵送確認（無料・本人から151または0120-800-000）", "point": "NW暗証番号復旧→dアカウント復旧→連携→交換。店頭での交換代行は有料扱いになる恐れあり。", "note": "2025.12.2以降、健康保険証は不可。カード持参時は署名用PW（6〜16桁）確認。代理人は双方原本＋委任状。関連：No.972"},
+      {"no": 972, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] ドコモのネットワーク暗証番号の回復方法は？", "iosPath": "①翌日0時以降に再入力（自動解除）／②電話で郵送通知依頼（151・0120-800-000、ahamoは0120-087-360）", "androidPath": "①翌日0時以降に再入力（自動解除）／②電話で郵送通知依頼（151・0120-800-000、ahamoは0120-087-360）", "point": "Web申込不可。郵送到着まで数日かかる。", "note": "住所古い・SMS拒否・発信者番号通知操作によるロックは店頭再登録が必要。関連：No.993"},
       {"no": 979, "tab": "settings", "cat": "network", "kind": "field", "osOnly": "", "q": "スマホ端末の通信速度が異常に遅い", "iosPath": "モバイル通信使用量・低データモードを確認し、キャリア公式アプリ／マイページで速度制限を点検", "androidPath": "SIM使用量・データセーバーを確認し、キャリア公式アプリ／マイページで速度制限を点検", "point": "速度制限なら原則翌月まで回復しない。端末表示は目安。", "note": ""},
-      {"no": 978, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "", "q": "高齢者に初めて端末ロックを設定して、安全にスマホを使ってもらうにはどうしたらいいですか？", "iosPath": "メモ作成 → パスコード設定（4〜6桁）→ 解除訓練5回 → 帰宅後メモ複数＆親族共有（高齢者の見守りのひとつ）", "androidPath": "メモ作成 → PIN設定（4〜6桁）→ 解除訓練5回 → 帰宅後メモ複数＆親族共有（高齢者の見守りのひとつ）", "point": "指紋は乾燥で通りにくく、顔認証は時間がかかるためATM親和性の高い4〜6桁PINを推奨。", "note": "設定後も端末ロックは削除しない運用を徹底。相談会場または、相談会場の外からすぐに電話・メール・LINEでPINコードを親族に連絡する。"},
-      {"no": 977, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "android", "q": "Android端末でPIN＋指紋、PIN＋顔認証等の端末ロック機能があるスマホ(Android 12以上)の設定で、生体認証は必ずしないといけないのか?", "iosPath": "", "androidPath": "必須ではない。まずPINのみで完了し、必要なら後から生体認証を追加する", "point": "相談時間内に無理に指紋・顔認証を通そうとしない。", "note": ""}
-    ,
+      {"no": 978, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "", "q": "高齢者に初めて端末ロックを設定して、安全にスマホを使ってもらうにはどうしたらいいですか？", "iosPath": "メモ作成 → パスコード設定（4〜6桁）→ 解除訓練5回 → 帰宅後メモ複数＆親族共有（高齢者の見守りのひとつ）", "androidPath": "メモ作成 → PIN設定（4〜6桁）→ 解除訓練5回 → 帰宅後メモ複数＆親族共有（高齢者の見守りのひとつ）", "point": "指紋は乾燥で通りにくく、顔認証は時間がかかるためATM親和性の高い4〜6桁PINを推奨。", "note": "設定後も端末ロックは削除しない運用を徹底。相談会場または、相談会場の外からすぐに電話・メール・LINEでPINコードを親族に連絡する。関連：No.980／No.977"},
+      {"no": 977, "tab": "settings", "cat": "safety", "kind": "field", "osOnly": "android", "q": "Android端末でPIN＋指紋、PIN＋顔認証等の端末ロック機能があるスマホ(Android 12以上)の設定で、生体認証は必ずしないといけないのか?", "iosPath": "", "androidPath": "必須ではない。まずPINのみで完了し、必要なら後から生体認証を追加する", "point": "相談時間内に無理に指紋・顔認証を通そうとしない。", "note": "関連：No.986／No.978"},
       {"no": 970, "tab": "settings", "cat": "network", "kind": "field", "osOnly": "android", "q": "GPSをオフにしたらスマホを紛失した際に探せなくなるか? 自分が監視されているようで、どうなるか知りたい。", "iosPath": "（Androidのみ対象。iPhoneの「探す」等も位置情報設定を確認）", "androidPath": "オフにした最後の位置までは辿れる可能性はあるが、絶対ではない。GPSは紛失時の探索が主目的ではなく、地図などの検索に不可欠。", "point": "高齢者は積極的に見守りのためにもGPSはオンにすることを推奨する説明を行なう。", "note": "この相談者は紛失時を懸念しているが、そもそも端末ロックをしていなかったフリーの状態。紛失時を想定した端末ロックの重要度を理解させる。No.978参照（高齢者の端末ロック）。"},
       {"no": 969, "tab": "settings", "cat": "apps", "kind": "field", "osOnly": "", "q": "スマホのGoogleドライブが開きたい。合わせて、使い方を知りたい", "iosPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "androidPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "point": "スマホからの印刷にアプリを利用している場合、併存が不可能なため相談者に結論は委ねる（設定変更などでは回避できない）。", "note": "この相談者は相談内容を隠して2人分の枠を使って、Googleドライブを仕事で使って楽をしたいという相談意図があった。スマホ相談会の対象外として打ち切り。スマホでドライブが開くまでが相談応答可能範囲。業務利用の目的外相談者に注意。Google Driveの使い方はファイル、権限など深く広い。スマホの相談範囲を逸脱している。 "}
     ];
@@ -441,20 +474,6 @@
       badge.textContent = `未返答 ${count}`;
       badge.classList.toggle("is-visible", count > 0);
     }
-    /* 機種判定解除（Ver.7.7）
-    function detectDeviceOs() { const u = navigator.userAgent || ""; return /iPhone|iPad|iPod/i.test(u) ? "ios" : /Android/i.test(u) ? "android" : "ios"; }
-    function getEffectiveOs() { return currentOsMode === "auto" ? detectedOs : currentOsMode; }
-    function updateBadge() {
-      const b = document.getElementById("deviceBadge"); if (!b) return;
-      const u = navigator.userAgent || "", isA = /Android/i.test(u), isI = /iPhone|iPad|iPod/i.test(u);
-      b.classList.remove("ios", "android");
-      if (currentOsMode === "auto") { b.textContent = isA ? "自動判定：Android" : isI ? "自動判定：iPhone" : "自動判定：iPhone表示"; b.classList.add(isA ? "android" : "ios"); }
-      else if (currentOsMode === "ios") { b.textContent = "表示：iPhone"; b.classList.add("ios"); }
-      else if (currentOsMode === "android") { b.textContent = "表示：Android"; b.classList.add("android"); }
-      else { b.textContent = "表示：両方"; }
-    }
-    function selectOs(m) { currentOsMode = m; document.querySelectorAll(".pill-btn[data-os]").forEach((b) => b.classList.toggle("active", b.dataset.os === m)); updateBadge(); renderList(); }
-    */
     function syncDrillButton() {
       const b = document.getElementById("drillToggleBtn");
       b.textContent = drillMode ? "相談会訓練モード 答を表示（隠す解除）" : "相談会訓練モード 答を隠すON";
@@ -537,6 +556,14 @@
       if (key === "tokyoapp") return item.cat === "tokyoapp" || /東京アプリ/i.test(item.q);
       return true;
     }
+    function renderMiniTable(no) {
+      const key = QA_TABLE_MAP[no];
+      if (!key || !TABLE_BLOCKS[key]) return "";
+      const blk = TABLE_BLOCKS[key];
+      const ths = blk.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+      const trs = blk.rows.map((r) => `<tr class="${r.no === no ? "is-current" : ""}"><td>No.${r.no}</td><td>${escapeHtml(r.c1)}</td><td>${escapeHtml(r.c2)}</td></tr>`).join("");
+      return `<div class="mini-table-wrap"><div class="mini-table-title">${escapeHtml(blk.title)}</div><table class="mini-qa-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+    }
     function renderAnswerBody(item) {
       if (drillMode && !revealedSet.has(item.no)) {
         return `<div class="mask-box"><button type="button" class="reveal-btn" onclick="revealAnswer(${item.no})">答えを表示</button></div>`;
@@ -547,7 +574,8 @@
       } else {
         p = `<div class="path-box"><span class="path-label">iPhone 行き先</span>${item.iosPath ?? ""}</div><div class="path-box"><span class="path-label">Android 行き先</span>${item.androidPath ?? ""}</div>`;
       }
-      return `${p}${item.point ? `<div class="point-box"><span class="point-label">対応のポイント</span>${item.point}</div>` : ""}${item.note ? `<div class="note-text">${item.note}</div>` : ""}`;
+      const miniTable = renderMiniTable(item.no);
+      return `${p}${item.point ? `<div class="point-box"><span class="point-label">対応のポイント</span>${item.point}</div>` : ""}${miniTable}${item.note ? `<div class="note-text">${item.note}</div>` : ""}`;
     }
     function getOrderedItems() {
       if (!shuffleMode || !shuffledOrder.length) return QA_DATA.slice();
@@ -663,7 +691,6 @@
           </div>
           <div class="fb-row">
             <div class="field-box">
-              <!-- 【修正】保存済み admin_reply を textarea に再挿入しない（送信後に空にするため） -->
               <textarea id="rp-${it.id}" rows="2" maxlength="2000" placeholder="例: 確認しました。次回改定で反映します。"></textarea>
               <span class="inside-hint">最大2000文字</span>
             </div>
