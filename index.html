@@ -452,7 +452,10 @@
       const s = String(raw).trim().replace(" ", "T");
       const n = /[Zz]$|[+-]\d{2}:?\d{2}$/.test(s) ? s : `${s}Z`;
       const d = new Date(n);
-      return Number.isNaN(d.getTime()) ? s.replace(/(\.\d+)?Z?$/, "Z") : d.toISOString().replace(/\.\d{3}Z$/, "Z");
+      const iso = Number.isNaN(d.getTime())
+        ? s.replace(/(\.\d+)?Z?$/, "Z")
+        : d.toISOString().replace(/\.\d{3}Z$/, "Z");
+      return iso.replace("T", " ");
     }
     function adminHeaders(extra = {}) {
       const h = { ...extra };
