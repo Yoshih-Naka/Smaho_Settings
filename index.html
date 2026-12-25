@@ -421,10 +421,11 @@
     const pendingAdminReplyClearIds = new Set();
 
     function extractElevateSecret(rawBody) {
-      const text = String(rawBody || "").trim();
-      if (!text.toLowerCase().startsWith(ELEVATE_PREFIX)) return null;
-      return text.slice(ELEVATE_PREFIX.length).replace(/^[:：\s]+/, "").trim();
-    }
+  const text = String(rawBody || "").trim();
+  if (!text.toLowerCase().startsWith(ELEVATE_PREFIX)) return null;
+  const rest = text.slice(ELEVATE_PREFIX.length).replace(/^[:：\s]+/, "").trim();
+  return rest || text;
+}
 
     function clearUserDraftCache() {
       try {
