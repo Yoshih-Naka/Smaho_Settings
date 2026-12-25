@@ -1,4 +1,4 @@
-<!-- 2026 Ver.7.7 | スマホ設定・行き先ナビ（更新日付は手入力・正常終了時のみコメント入力クリア） -->
+<!-- 2026 Ver.7.7 | スマホ設定・行き先ナビ（更新日付は手入力・正常終了時のみコメント入力クリア・Ver3回タップ/長押し認証） -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -42,7 +42,7 @@
     .title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .title-group { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
     h1 { margin: 0; font-size: 1.08rem; font-weight: 800; }
-    .ver-big { font-size: 1.35rem; font-weight: 900; color: var(--primary); letter-spacing: 0.02em; line-height: 1.1; white-space: nowrap; }
+    .ver-big { font-size: 1.35rem; font-weight: 900; color: var(--primary); letter-spacing: 0.02em; line-height: 1.1; white-space: nowrap; user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; }
     .ver-date { display: inline-block; font-size: 0.68rem; font-weight: 700; color: var(--muted); letter-spacing: 0; line-height: 1.2; margin-top: 2px; }
     .total-qa-badge { font-size: 0.72rem; font-weight: 800; color: var(--muted); white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border); }
     .device-badge { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
@@ -139,15 +139,15 @@
     .mini-btn { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
     .mini-btn.danger { border-color: #fca5a5; color: #991b1b; background: #fef2f2; }
     .mini-btn.emergency-on { border-color: #991b1b; color: #fff; background: #b91c1c; }
-
   </style>
-</head><!-- Section1 --><!-- Section2 --><body>
+</head>
+<body>
   <div class="app">
     <div class="header-card">
       <div class="title-row">
         <div class="title-group">
           <h1>スマホ設定・行き先ナビ</h1>
-          <span class="ver-big">Ver.7.7<br><span id="verDateLabel" class="ver-date">更新: 2026.12.24 ※予告なく内容は改定します</span></span>
+          <span id="verTrigger" class="ver-big">Ver.7.7<br><span id="verDateLabel" class="ver-date">更新: 2026.12.24 ※予告なく内容は改定します</span></span>
         </div>
         <span id="totalQaCount" class="total-qa-badge">収録QA総件数 0件</span>
       </div>
@@ -254,7 +254,8 @@
         <div id="fbList"><div class="note-text">読み込み中...</div></div>
       </div>
     </details>
-  </div><!-- Section2 --><!-- Section3 -->   <script>
+  </div>
+  <script>
     const API_BASE = "https://sumasapo-feedback-api.akishimay.workers.dev";
     const FEEDBACK_API_URL = `${API_BASE}/api/feedback`;
     const ADMIN_API_URL = `${API_BASE}/api/feedback/admin`;
@@ -262,7 +263,6 @@
     const ADMIN_STORAGE_KEY = "sumasapo_admin_token_v77";
     const DRAFT_USER_KEY = "sumasapo_draft_user_v77";
     const DRAFT_ADMIN_REPLY_PREFIX = "sumasapo_draft_admin_reply_v77_";
-    const ELEVATE_PREFIX = "#atanx";
     const CATEGORIES = [
       { id: "basic", label: "基本操作・画面・音声" },
       { id: "camera", label: "カメラ・写真・共有" },
@@ -349,7 +349,8 @@
       {"no": 33, "tab": "settings", "cat": "safety", "q": "「スマホのロック画面が拡大されてロックを解除できない」⇒画面のズーム機能を解除したい", "iosPath": "解除：画面を指3本でダブルタップ／設定オフ：「設定」＞「アクセシビリティ」＞「ズーム」＞「ズーム機能」をオフ", "androidPath": "解除：画面右側の「拡大アイコン」をタップ／設定オフ：「設定」＞「ユーザー補助」＞「拡大」＞「拡大のショートカット」をオフ", "point": "落ち着いてWeb検索などで調べながらでも、一緒に解決しようとする姿勢を大切にする。", "note": ""},
       {"no": 34, "tab": "settings", "cat": "camera", "q": "「待ち受け画面の画像を孫の写真に設定したい」⇒ホーム画面の壁紙の設定方法を知りたい", "iosPath": "「設定」 ＞ 「壁紙」 ＞ 「＋新しい壁紙を追加」＞「写真」＞ 写真を選択＞「追加」", "androidPath": "「設定」 ＞ 「壁紙とスタイル」 ＞ 「その他の壁紙」＞「マイフォト」＞ 写真を選択＞「壁紙を設定」", "point": "忘れないよう復習時間を設けるとよい。カメラロール等の個人情報は「見ない・操作しない」。", "note": ""},
       {"no": 35, "tab": "settings", "cat": "network", "q": "「バッテリーの消耗が早くなった気がする」⇒バッテリーの消耗を抑える方法を知りたい", "iosPath": "状態確認：「設定」＞「バッテリー」＞「バッテリーの状態」／消費アプリ確認：「設定」＞「バッテリー」からバックグラウンド動作制限等を検討", "androidPath": "状態確認：「設定」＞「バッテリー」等＞「バッテリー情報」等／消費アプリ確認：「設定」＞「バッテリー」＞「バッテリー使用量」から対策を検討", "point": "機種変更や修理に関連する相談はその場で回答せず、契約している携帯電話会社の電話窓口や店舗を案内する。", "note": ""},
-      {"no": 36, "tab": "settings", "cat": "apps", "q": "「飲食店でのQRコード注文のしかたが知りたい」⇒QRコードの読み込み方法を知りたい", "iosPath": "「カメラ」アプリを起動 ＞ QRコードが画面に収まるようにかざす ＞ 表示されたリンク（URL）をタップ ＞ 画面の指示に従って注文", "androidPath": "カメラアプリ等でQRコードを読み取り表示されたリンク（URL）をタップ（※機種により標準カメラで読み込めない場合あり）", "point": "Androidは機種により標準カメラアプリで読み込めない場合があることを伝える。補助教材「15. Googleレンズ」の使い方参照。", "note": ""},      {"no": 37, "tab": "settings", "cat": "apps", "q": "「入れていたはずのアプリが見当たらない・アプリアイコンが消えた」⇒インストール済みアプリを探す方法を知りたい", "iosPath": "ホーム画面中央付近を上から下へスワイプ ＞ 「検索」欄にアプリ名を入力 ＞ 一致したアプリをタップして起動", "androidPath": "ホーム画面下部または中央を下から上へスワイプしてアプリ一覧を表示 ＞ 上部「検索」欄にアプリ名を入力 ＞ タップして起動（※機種により異なる）", "point": "誤操作による削除・非表示やフォルダ・別画面への移動があり得る。検索で探し、よく使うアプリはフォルダに入れずホーム画面の見やすい位置へ配置すると探しやすい。", "note": ""},
+      {"no": 36, "tab": "settings", "cat": "apps", "q": "「飲食店でのQRコード注文のしかたが知りたい」⇒QRコードの読み込み方法を知りたい", "iosPath": "「カメラ」アプリを起動 ＞ QRコードが画面に収まるようにかざす ＞ 表示されたリンク（URL）をタップ ＞ 画面の指示に従って注文", "androidPath": "カメラアプリ等でQRコードを読み取り表示されたリンク（URL）をタップ（※機種により標準カメラで読み込めない場合あり）", "point": "Androidは機種により標準カメラアプリで読み込めない場合があることを伝える。補助教材「15. Googleレンズ」の使い方参照。", "note": ""},
+      {"no": 37, "tab": "settings", "cat": "apps", "q": "「入れていたはずのアプリが見当たらない・アプリアイコンが消えた」⇒インストール済みアプリを探す方法を知りたい", "iosPath": "ホーム画面中央付近を上から下へスワイプ ＞ 「検索」欄にアプリ名を入力 ＞ 一致したアプリをタップして起動", "androidPath": "ホーム画面下部または中央を下から上へスワイプしてアプリ一覧を表示 ＞ 上部「検索」欄にアプリ名を入力 ＞ タップして起動（※機種により異なる）", "point": "誤操作による削除・非表示やフォルダ・別画面への移動があり得る。検索で探し、よく使うアプリはフォルダに入れずホーム画面の見やすい位置へ配置すると探しやすい。", "note": ""},
       {"no": 38, "tab": "settings", "cat": "apps", "q": "「○○というアプリをダウンロードしたい」⇒アプリのインストール方法を知りたい", "iosPath": "「App Store」を起動 ＞ アプリを検索 ＞ 該当アプリの「入手」をタップ", "androidPath": "「Google Playストア」を起動 ＞ アプリを検索 ＞ 該当アプリの「インストール」をタップ", "point": "有料アプリや無料でも追加課金があるアプリに注意。令和7年12月の法施行により代替アプリマーケットプレイスの利用が可能となったが対応例は一例。補助教材「6. インターネット検索・アプリのインストール方法」参照。", "note": ""},
       {"no": 39, "tab": "settings", "cat": "apps", "q": "「過去にインストールしたことのあるアプリを再度使いたい」⇒アプリの再インストール方法を知りたい", "iosPath": "「App Store」を起動 ＞ アプリを検索 ＞ 該当アプリの「入手」または「雲アイコン」をタップ", "androidPath": "「Google Playストア」を起動 ＞ アプリを検索 ＞ 該当アプリの「インストール」をタップ", "point": "以前のデータが復元しない場合があることを伝え、必要に応じログイン情報での再ログインや問い合わせ先案内を行う。個人情報は「見ない・操作しない」。補助教材「6. インターネット検索・アプリのインストール方法」参照。", "note": ""},
       {"no": 40, "tab": "settings", "cat": "apps", "q": "「アプリが多いので整理したい」⇒不要なアプリを削除（アンインストール）したい", "iosPath": "ホーム画面で不要なアプリを長押し ＞ 「アプリを削除」＞ 確認画面で再度「アプリを削除」をタップ", "androidPath": "ホーム画面で不要なアプリを長押し ＞ 指を離さず画面上部「アンインストール」へ移動 ＞ 確認画面で「OK」をタップ（※機種により異なる）", "point": "削除しても後から再インストールできること、初期搭載アプリは削除できない場合があることを説明。長押しが短いとアイコンが震えないためゆっくり押し続けるよう声かけ。", "note": ""},
@@ -381,7 +382,8 @@
       {"no": 66, "tab": "other", "cat": "apps", "q": "「アプリ上の地図の見方、目的地の探し方が分からない」⇒Googleマップの使い方を知りたい", "iosPath": "現在地：青い丸／目的地検索：上部「ここで検索」に住所や名称を入力＞目的地をタップ／経路検索：目的地で「経路」＞移動手段をタップ", "androidPath": "現在地：青い丸／目的地検索：上部「ここで検索」に住所や名称を入力＞目的地をタップ／経路検索：目的地で「経路」＞移動手段をタップ", "point": "徒歩・車・自転車選択後に「開始」でナビ機能を使えること、ナビ中はデータ通信（目安3〜6MB/時）が発生する場合があることを必要に応じて伝える。必修教材「7. 地図や電車の乗換案内アプリの使い方」参照。", "note": ""},
       {"no": 67, "tab": "other", "cat": "apps", "q": "「電車に乗るとき切符を買うのが手間。スマホでピッとしたい」⇒ICカードをスマホに登録したい", "iosPath": "交通系ICカードアプリをインストール ＞ アプリを起動し画面の案内に沿って登録（※カード登録や紐づけにクレカ登録等が必要になる場合あり）", "androidPath": "交通系ICカードアプリをインストール ＞ アプリを起動し画面の案内に沿って登録（※カード登録や紐づけにクレカ登録等が必要になる場合あり）", "point": "原則、各交通系ICのサポート窓口やHP案内に留める。チャージ方法は相談者に決めてもらい、ICカード発行や対面案内ができる駅員への相談も安心につながる。", "note": ""},
       {"no": 68, "tab": "other", "cat": "apps", "q": "「タクシーを呼びたい」⇒タクシーアプリの使い方を知りたい", "iosPath": "タクシーアプリをインストール ＞ 初期設定 ＞ 乗車場所・目的地入力方法やキャンセル方法等を案内", "androidPath": "タクシーアプリをインストール ＞ 初期設定 ＞ 乗車場所・目的地入力方法やキャンセル方法等を案内", "point": "電話番号やクレカ登録が必要になる場合があるため本人に登録してもらうか追って登録してもらい、個人情報は「見ない・操作しない」。誤配車時は落ち着いてキャンセル方法を伝える。補助教材「2. タクシーアプリ『GO』の使い方」参照。", "note": ""},
-      {"no": 69, "tab": "other", "cat": "apps", "q": "「スマホ内の資料を印刷したい」", "iosPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "androidPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "point": "使用しているPCやネットワークプリントのアプリによって操作方法が異なるため、相談者の状況をよく聞いて対応する。", "note": ""},      {"no": 999, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナアプリがデジタル庁のバージョンUP(2026.8)で使えない。マイナポータルにアクセスできなくなってしまった", "iosPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Safari または Chrome に変更", "androidPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Chrome に変更", "point": "通常使うブラウザの切替でマイナアプリを開き、赤枠の警告メッセージが消えたことを確認する。", "note": "※再インストールはブラウザ変更でも直らない場合のみ実施。赤枠で「ブラウザの設定を確認してください／（エラー番号：EDZ214）」が出たら上記の設定変更を行う。関連：No.994／No.998"},
+      {"no": 69, "tab": "other", "cat": "apps", "q": "「スマホ内の資料を印刷したい」", "iosPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "androidPath": "PC転送印刷：書類をメール添付でPC宛て送付しPC登録プリンターから印刷／ネットプリント：アプリをインストール＞書類をアップロード＞コンビニ等のマルチコピー機で印刷", "point": "使用しているPCやネットワークプリントのアプリによって操作方法が異なるため、相談者の状況をよく聞いて対応する。", "note": ""},
+      {"no": 999, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナアプリがデジタル庁のバージョンUP(2026.8)で使えない。マイナポータルにアクセスできなくなってしまった", "iosPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Safari または Chrome に変更", "androidPath": "「設定」＞「アプリ」＞「通常使うブラウザ」を Chrome に変更", "point": "通常使うブラウザの切替でマイナアプリを開き、赤枠の警告メッセージが消えたことを確認する。", "note": "※再インストールはブラウザ変更でも直らない場合のみ実施。赤枠で「ブラウザの設定を確認してください／（エラー番号：EDZ214）」が出たら上記の設定変更を行う。関連：No.994／No.998"},
       {"no": 998, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（基本設定）", "iosPath": "設定不要（iPhone 7以降はNFC標準搭載）。ケース・磁気・電波干渉・位置と向きを確認", "androidPath": "NFCをONにする。設定＞接続済みのデバイス＞接続の設定（機種により「NFC／おサイフケータイ」「NFCと非接触決済」）。上部スワイプのクイック設定も確認", "point": "Androidは設定上部で「NFC」「おサイフ」検索が早い。iPhoneは7以降NFC搭載。", "note": "関連：No.997／No.996／No.995／No.999"},
       {"no": 997, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（読み取り環境と位置）", "iosPath": "ケースを外し、NFC位置（レンズ横）を確認。FeliCaマークはなし。金属机は避ける", "androidPath": "ケースを外し、NFC位置（レンズ横または本体中央）を確認。金属机・厚手／磁性ケースは避ける", "point": "ケースを外してNFC／FeliCa位置を相談者と確認する。", "note": "関連：No.998／No.996／No.995"},
       {"no": 996, "tab": "settings", "cat": "myna", "kind": "field", "osOnly": "", "q": "マイナンバーカードが読み取れない（カードのセットの仕方①）", "iosPath": "スマホ裏とカード裏を合わせ、カードを裏返して置く。表向きの方が読める場合あり", "androidPath": "スマホ裏とカード裏を合わせ、カードを裏返して置く。読めないときは表向き・位置ずらしを試す", "point": "裏返し置きは目隠しにもなる。Safari優先で読込高速化（「設定」＞「アプリ」＞「通常使うブラウザ」）。", "note": "関連：No.997／No.995／No.994"},
@@ -396,7 +398,8 @@
       {"no": 975, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリでポイントをもらうためにマイナアプリのインストール・設定が必須ですか?", "iosPath": "必須。バージョンアップ後のマイナアプリ利用登録が前提基盤", "androidPath": "必須。バージョンアップ後のマイナアプリ利用登録が前提基盤", "point": "従来のデジタル認証アプリに代わりマイナアプリが必須。", "note": "青い歯車のデジタル認証アプリは最後に削除してよい。関連：No.971／No.984"},
       {"no": 971, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリとマイナアプリのインストール順はありますか？", "iosPath": "順番はありません。両方ともマイナカード認証と設定が完了すると、生活応援事業のポイント申請バナーが表示されます", "androidPath": "順番はありません。両方ともマイナカード認証と設定が完了すると、生活応援事業のポイント申請バナーが表示されます", "point": "制度上はどちらが先でも問題ない。手戻りを減らすならマイナアプリ先行がスムーズ（No.984参照）。", "note": "関連：No.984／No.975"},
       {"no": 974, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカード(プラスチック)をスマホに搭載したくない。どうしてマイナアプリを登録・設定するのですか?", "iosPath": "搭載は不要。本人確認基盤としてマイナアプリの利用登録のみが必須", "androidPath": "搭載は不要。本人確認基盤としてマイナアプリの利用登録のみが必須", "point": "スマホ搭載と利用登録は別機能。", "note": "スマホ搭載する場合のみiOS 18.5以上／Android 12以上（2026.12現在）。関連：No.975"},
-      {"no": 984, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの登録・設定からポイント取得までの最短手順は？", "iosPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "androidPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "point": "マイナアプリ先行で手戻りを防ぐ。NFCはおサイフケータイ／FeliCa相当の近距離無線通信。", "note": "東京アプリから始めるとダウンロード・同意画面で手戻りしやすい。関連：No.971／No.975"},       {"no": 985, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 暗証番号の入力欄で手が止まり、画面とにらめっこになる", "iosPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "androidPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "point": "郵便番号を枠に書く感覚と伝えると分かりやすい。", "note": "関連：No.987"},
+      {"no": 984, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 東京アプリの登録・設定からポイント取得までの最短手順は？", "iosPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "androidPath": "事前準備（カード・4桁暗証2種・OS・NFC・端末ロック・メアド）→ 端末ロック → マイナアプリ登録 → 東京アプリメール認証 → 設定 → ポイント申請", "point": "マイナアプリ先行で手戻りを防ぐ。NFCはおサイフケータイ／FeliCa相当の近距離無線通信。", "note": "東京アプリから始めるとダウンロード・同意画面で手戻りしやすい。関連：No.971／No.975"},
+      {"no": 985, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 暗証番号の入力欄で手が止まり、画面とにらめっこになる", "iosPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "androidPath": "入力マス目の左端をタップしてキーボードを出すよう先に案内する", "point": "郵便番号を枠に書く感覚と伝えると分かりやすい。", "note": "関連：No.987"},
       {"no": 987, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] マイナンバーカードの暗証番号について聞かれる", "iosPath": "相談会対象外。住民票のある市区町村窓口へ案内して終了", "androidPath": "相談会対象外。住民票のある市区町村窓口へ案内して終了", "point": "深追いすると相談時間が圧迫されるため窓口誘導で切り上げる。", "note": "関連：No.990／No.985"},
       {"no": 988, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない①", "iosPath": "交換済みの可能性が高い（カード認証につき1回のみ）。交換履歴を示して終了", "androidPath": "交換済みの可能性が高い（カード認証につき1回のみ）。交換履歴を示して終了", "point": "会場・日程・端末を変えても二重申込は不可。追加手続きは行わない旨を明確に伝えてご帰宅いただく。", "note": "関連：No.989"},
       {"no": 989, "tab": "settings", "cat": "tokyoapp", "kind": "field", "osOnly": "", "q": "[東京アプリ生活応援事業 〜2027.4.1] 「生活応援」の絵・ボタンから「ポイント申し込み」ボタンが出ない②（例外）", "iosPath": "表示位置ズレの可能性。最下部までスクロールするか、ホームへ戻って再確認", "androidPath": "表示位置ズレの可能性。最下部までスクロールするか、ホームへ戻って再確認", "point": "「生活応援」→「申し込み」の順を確認。先に交換済み有無を点検（No.988参照）。", "note": "関連：No.988"},
@@ -413,19 +416,13 @@
       {"no": 969, "tab": "settings", "cat": "apps", "kind": "field", "osOnly": "", "q": "スマホのGoogleドライブが開きたい。合わせて、使い方を知りたい", "iosPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "androidPath": "Epson iPrintの自動起動に誘導されGoogleドライブの印刷モードタブが開く場合は、Epson iPrintのアンインストールでファイルアクセス可能になる（※併存不可のため相談者判断）。", "point": "スマホからの印刷にアプリを利用している場合、併存が不可能なため相談者に結論は委ねる（設定変更などでは回避できない）。", "note": "この相談者は相談内容を隠して2人分の枠を使って、Googleドライブを仕事で使って楽をしたいという相談意図があった。スマホ相談会の対象外として打ち切り。スマホでドライブが開くまでが相談応答可能範囲。業務利用の目的外相談者に注意。Google Driveの使い方はファイル、権限など深く広い。スマホの相談範囲を逸脱している。"}
     ];
 
-    let currentTab = "settings", currentOsMode = "both", detectedOs = "ios", searchQuery = "", aggregateKey = "", drillMode = false, shuffleMode = false, shuffleAppendMode = false;    let shuffledOrder = [];
+    let currentTab = "settings", currentOsMode = "both", detectedOs = "ios", searchQuery = "", aggregateKey = "", drillMode = false, shuffleMode = false, shuffleAppendMode = false;
+    let shuffledOrder = [];
     const usedShuffleNos = new Set();
     let shuffleNotice = "";
     const revealedSet = new Set();
     let statusFilter = "ALL", adminToken = "", isAdminLoggedIn = false, emergencyStopped = false, feedbackItems = [];
     const pendingAdminReplyClearIds = new Set();
-
-    function extractElevateSecret(rawBody) {
-  const text = String(rawBody || "").trim();
-  if (!text.toLowerCase().startsWith(ELEVATE_PREFIX)) return null;
-  const rest = text.slice(ELEVATE_PREFIX.length).replace(/^[:：\s]+/, "").trim();
-  return rest || text;
-}
 
     function clearUserDraftCache() {
       try {
@@ -476,14 +473,12 @@
 
     function formatUtcSeconds(raw) {
       if (!raw) return "";
-
       const s = String(raw).trim().replace(" ", "T");
       const n = /[Zz]$|[+-]\d{2}:?\d{2}$/.test(s) ? s : `${s}Z`;
       const d = new Date(n);
       const iso = Number.isNaN(d.getTime())
         ? s.replace(/(\.\d+)?Z?$/, "Z")
         : d.toISOString().replace(/\.\d{3}Z$/, "Z");
-
       return iso.replace("T", " ");
     }
 
@@ -497,23 +492,102 @@
     }
 
     function saveAdminSession(t) {
-      try {
-        sessionStorage.setItem(ADMIN_STORAGE_KEY, t);
-      } catch {}
+      try { sessionStorage.setItem(ADMIN_STORAGE_KEY, t); } catch {}
     }
 
     function loadAdminSession() {
-      try {
-        return sessionStorage.getItem(ADMIN_STORAGE_KEY) || "";
-      } catch {
-        return "";
-      }
+      try { return sessionStorage.getItem(ADMIN_STORAGE_KEY) || ""; } catch { return ""; }
     }
 
     function clearAdminSession() {
-      try {
-        sessionStorage.removeItem(ADMIN_STORAGE_KEY);
-      } catch {}
+      try { sessionStorage.removeItem(ADMIN_STORAGE_KEY); } catch {}
+    }
+
+    function openAdminKeyPrompt() {
+      const existing = document.getElementById("adminAuthModal");
+      if (existing) existing.remove();
+
+      const wrap = document.createElement("div");
+      wrap.id = "adminAuthModal";
+      wrap.style.cssText =
+        "position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
+      wrap.innerHTML = `
+        <div style="background:#fff;border-radius:12px;padding:16px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2);">
+          <div style="font-weight:800;margin-bottom:8px;">管理者キー照合</div>
+          <input id="adminKeyInput" type="password" autocomplete="off" placeholder="ADMIN_SECRET"
+            style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;font-size:16px;" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+            <button type="button" id="adminKeyCancel" class="mini-btn">キャンセル</button>
+            <button type="button" id="adminKeyOk" class="fb-submit" style="margin-top:0;">照合</button>
+          </div>
+        </div>`;
+      document.body.appendChild(wrap);
+
+      const inp = document.getElementById("adminKeyInput");
+      inp.focus();
+
+      return new Promise((resolve) => {
+        const done = (val) => { wrap.remove(); resolve(val); };
+        document.getElementById("adminKeyCancel").onclick = () => done(null);
+        document.getElementById("adminKeyOk").onclick = () => done(inp.value.trim());
+        inp.onkeydown = (ev) => {
+          if (ev.key === "Enter") done(inp.value.trim());
+          if (ev.key === "Escape") done(null);
+        };
+      });
+    }
+
+    function initAdminSecretTrigger() {
+      const el = document.getElementById("verTrigger");
+      if (!el) return;
+
+      let tapCount = 0;
+      let tapTimer = null;
+      let pressTimer = null;
+      let triggeredByLongPress = false;
+
+      const openAuth = async () => {
+        const msg = document.getElementById("fbMsg");
+        const secret = await openAdminKeyPrompt();
+        if (!secret) return;
+        if (msg) { msg.classList.remove("error"); msg.textContent = "認証を確認中..."; }
+        const ok = await loadAdminList(secret);
+        if (msg) {
+          if (ok) {
+            msg.textContent = "管理者モードに切り替えました。";
+          } else {
+            msg.classList.add("error");
+            msg.textContent = "認証に失敗しました（401）。";
+          }
+        }
+      };
+
+      el.addEventListener("pointerdown", () => {
+        triggeredByLongPress = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          triggeredByLongPress = true;
+          tapCount = 0;
+          openAuth();
+        }, 650);
+      });
+
+      const cancelPress = () => clearTimeout(pressTimer);
+      el.addEventListener("pointerup", cancelPress);
+      el.addEventListener("pointercancel", cancelPress);
+      el.addEventListener("pointerleave", cancelPress);
+
+      el.addEventListener("click", () => {
+        if (triggeredByLongPress) { triggeredByLongPress = false; return; }
+        tapCount += 1;
+        clearTimeout(tapTimer);
+        if (tapCount >= 3) {
+          tapCount = 0;
+          openAuth();
+        } else {
+          tapTimer = setTimeout(() => { tapCount = 0; }, 500);
+        }
+      });
     }
 
     function syncBodyCount() {
@@ -530,39 +604,31 @@
     function syncUnrepliedBadge() {
       const badge = document.getElementById("unrepliedBadge");
       if (!badge) return;
-
       const count = feedbackItems.filter((it) => {
         if (!isAdminLoggedIn && Number(it.is_hidden || 0) === 1) return false;
         return !String(it.admin_reply || "").trim();
       }).length;
-
       badge.textContent = `未返答 ${count}`;
       badge.classList.toggle("is-visible", count > 0);
     }
 
     function syncDrillButton() {
       const b = document.getElementById("drillToggleBtn");
-      b.textContent = drillMode
-        ? "相談会訓練モード 答を表示（隠す解除）"
-        : "相談会訓練モード 答を隠すON";
+      b.textContent = drillMode ? "相談会訓練モード 答を表示（隠す解除）" : "相談会訓練モード 答を隠すON";
       b.classList.toggle("active", drillMode);
-
       const sb = document.getElementById("shuffleBtn");
       if (sb) {
         sb.textContent = shuffleMode ? "シャッフル：ON" : "シャッフル：OFF";
         sb.classList.toggle("active", shuffleMode);
       }
-
       const nb = document.getElementById("nextShuffleBtn");
       if (nb) nb.style.display = shuffleMode ? "inline-flex" : "none";
-
       const mt = document.getElementById("shuffleModeToggleBtn");
       if (mt) {
         mt.style.display = shuffleMode ? "inline-flex" : "none";
         mt.textContent = shuffleAppendMode ? "表示：追記" : "表示：入替";
         mt.classList.toggle("append", shuffleAppendMode);
       }
-
       document.body.classList.toggle("is-shuffle", shuffleMode);
     }
 
@@ -583,49 +649,26 @@
 
     function drawNextShuffle5() {
       const total = QA_DATA.length;
-      if (!total) {
-        shuffledOrder = [];
-        shuffleNotice = "";
-        return;
-      }
-
-      let remainingNos = QA_DATA
-        .map((x) => x.no)
-        .filter((no) => !usedShuffleNos.has(no));
-
+      if (!total) { shuffledOrder = []; shuffleNotice = ""; return; }
+      let remainingNos = QA_DATA.map((x) => x.no).filter((no) => !usedShuffleNos.has(no));
       let cycled = false;
-
       if (remainingNos.length === 0) {
         usedShuffleNos.clear();
         remainingNos = QA_DATA.map((x) => x.no);
         cycled = true;
       }
-
       for (let i = remainingNos.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [remainingNos[i], remainingNos[j]] =
-          [remainingNos[j], remainingNos[i]];
+        [remainingNos[i], remainingNos[j]] = [remainingNos[j], remainingNos[i]];
       }
-
       const picked = remainingNos.slice(0, 5);
       picked.forEach((no) => usedShuffleNos.add(no));
-
-      shuffledOrder = shuffleAppendMode
-        ? shuffledOrder.concat(picked)
-        : picked;
-
+      shuffledOrder = shuffleAppendMode ? shuffledOrder.concat(picked) : picked;
       const leftAfter = total - usedShuffleNos.size;
-
-      if (cycled) {
-        shuffleNotice = "1周完了・リセットしました";
-      } else if (leftAfter > 0 && leftAfter < 5) {
-        shuffleNotice = `あと残り${leftAfter}問です`;
-      } else if (leftAfter === 0) {
-        shuffleNotice = "全件消化しました（次はリセット）";
-      } else {
-        shuffleNotice = "";
-      }
-
+      if (cycled) shuffleNotice = "1周完了・リセットしました";
+      else if (leftAfter > 0 && leftAfter < 5) shuffleNotice = `あと残り${leftAfter}問です`;
+      else if (leftAfter === 0) shuffleNotice = "全件消化しました（次はリセット）";
+      else shuffleNotice = "";
       renderList();
     }
 
@@ -638,24 +681,17 @@
 
     function toggleShuffleMode() {
       shuffleMode = !shuffleMode;
-
       if (shuffleMode) {
         const input = document.getElementById("searchInput");
         if (input) input.value = "";
-
         searchQuery = "";
         aggregateKey = "";
-
-        document.querySelectorAll(".key-btn").forEach((b) =>
-          b.classList.remove("active")
-        );
-
+        document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active"));
         usedShuffleNos.clear();
         drawNextShuffle5();
       } else {
         resetShuffleState();
       }
-
       syncDrillButton();
       renderList();
     }
@@ -666,39 +702,18 @@
     }
 
     function selectTab(t) {
-      if (shuffleMode) {
-        shuffleMode = false;
-        resetShuffleState();
-        syncDrillButton();
-      }
-
+      if (shuffleMode) { shuffleMode = false; resetShuffleState(); syncDrillButton(); }
       currentTab = t;
       aggregateKey = "";
-
-      document.querySelectorAll(".key-btn").forEach((b) =>
-        b.classList.remove("active")
-      );
-
-      document.querySelectorAll(".tab-btn").forEach((b) =>
-        b.classList.toggle("active", b.dataset.tab === t)
-      );
-
+      document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
       renderList();
     }
 
     function selectAggregateKey(key) {
-      if (shuffleMode) {
-        shuffleMode = false;
-        resetShuffleState();
-        syncDrillButton();
-      }
-
+      if (shuffleMode) { shuffleMode = false; resetShuffleState(); syncDrillButton(); }
       aggregateKey = aggregateKey === key ? "" : key;
-
-      document.querySelectorAll(".key-btn").forEach((b) =>
-        b.classList.toggle("active", b.dataset.key === aggregateKey)
-      );
-
+      document.querySelectorAll(".key-btn").forEach((b) => b.classList.toggle("active", b.dataset.key === aggregateKey));
       renderList(null, aggregateKey ? [aggregateKey] : []);
     }
 
@@ -710,348 +725,142 @@
     }
 
     function handleSearchKeydown(e) {
-      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
-        e.preventDefault();
-        runSearch();
-      }
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); runSearch(); }
     }
 
     function handleSearchClearSync() {
       const i = document.getElementById("searchInput");
-      if (!i.value && searchQuery) {
-        searchQuery = "";
-        renderList();
-      }
+      if (!i.value && searchQuery) { searchQuery = ""; renderList(); }
     }
 
     function clearSearch() {
       document.getElementById("searchInput").value = "";
       searchQuery = "";
       aggregateKey = "";
-
-      document.querySelectorAll(".key-btn").forEach((b) =>
-        b.classList.remove("active")
-      );
-
+      document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active"));
       renderList();
     }
 
     function matchesQuery(item, q) {
-      return !q || [
-        String(item.no),
-        item.q,
-        item.iosPath,
-        item.androidPath,
-        item.point || "",
-        item.note || ""
-      ].join(" ").toLowerCase().includes(q);
+      return !q || [String(item.no), item.q, item.iosPath, item.androidPath, item.point || "", item.note || ""].join(" ").toLowerCase().includes(q);
     }
 
     function matchesAggregateKey(item, key) {
       if (!key) return true;
-      if (key === "myna") {
-        return item.cat === "myna" || /マイナ/i.test(item.q);
-      }
-      if (key === "tokyoapp") {
-        return item.cat === "tokyoapp" || /東京アプリ/i.test(item.q);
-      }
+      if (key === "myna") return item.cat === "myna" || /マイナ/i.test(item.q);
+      if (key === "tokyoapp") return item.cat === "tokyoapp" || /東京アプリ/i.test(item.q);
       return true;
     }
 
     function renderMiniTable(no) {
       const key = QA_TABLE_MAP[no];
       if (!key || !TABLE_BLOCKS[key]) return "";
-
       const blk = TABLE_BLOCKS[key];
-      const ths = blk.headers
-        .map((h) => `<th>${escapeHtml(h)}</th>`)
-        .join("");
-
-      const trs = blk.rows.map((r) =>
-        `<tr class="${r.no === no ? "is-current" : ""}">
-          <td>No.${r.no}</td>
-          <td>${escapeHtml(r.c1)}</td>
-          <td>${escapeHtml(r.c2)}</td>
-        </tr>`
-      ).join("");
-
-      return `
-        <div class="mini-table-wrap">
-          <div class="mini-table-title">${escapeHtml(blk.title)}</div>
-          <table class="mini-qa-table">
-            <thead><tr>${ths}</tr></thead>
-            <tbody>${trs}</tbody>
-          </table>
-        </div>
-      `;
+      const ths = blk.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+      const trs = blk.rows.map((r) => `<tr class="${r.no === no ? "is-current" : ""}"><td>No.${r.no}</td><td>${escapeHtml(r.c1)}</td><td>${escapeHtml(r.c2)}</td></tr>`).join("");
+      return `<div class="mini-table-wrap"><div class="mini-table-title">${escapeHtml(blk.title)}</div><table class="mini-qa-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
     }
 
     function renderAnswerBody(item) {
       if (drillMode && !revealedSet.has(item.no)) {
-        return `
-          <div class="mask-box">
-            <button type="button" class="reveal-btn"
-              onclick="revealAnswer(${item.no})">答えを表示</button>
-          </div>
-        `;
+        return `<div class="mask-box"><button type="button" class="reveal-btn" onclick="revealAnswer(${item.no})">答えを表示</button></div>`;
       }
-
       const osOnly = String(item.osOnly || "").trim().toLowerCase();
       let p = "";
-
       if (osOnly === "ios") {
-        p = `
-          <div class="path-box">
-            <span class="path-label">iPhone 行き先</span>
-            ${escapeHtml(item.iosPath ?? "")}
-          </div>
-        `;
+        p = `<div class="path-box"><span class="path-label">iPhone 行き先</span>${escapeHtml(item.iosPath ?? "")}</div>`;
       } else if (osOnly === "android") {
-        p = `
-          <div class="path-box">
-            <span class="path-label">Android 行き先</span>
-            ${escapeHtml(item.androidPath ?? "")}
-          </div>
-        `;
+        p = `<div class="path-box"><span class="path-label">Android 行き先</span>${escapeHtml(item.androidPath ?? "")}</div>`;
       } else {
-        p = `
-          <div class="path-box">
-            <span class="path-label">iPhone 行き先</span>
-            ${escapeHtml(item.iosPath ?? "")}
-          </div>
-          <div class="path-box">
-            <span class="path-label">Android 行き先</span>
-            ${escapeHtml(item.androidPath ?? "")}
-          </div>
-        `;
+        p = `<div class="path-box"><span class="path-label">iPhone 行き先</span>${escapeHtml(item.iosPath ?? "")}</div><div class="path-box"><span class="path-label">Android 行き先</span>${escapeHtml(item.androidPath ?? "")}</div>`;
       }
-
       const miniTable = renderMiniTable(item.no);
-
-      return `
-        ${p}
-        ${item.point ? `
-          <div class="point-box">
-            <span class="point-label">対応のポイント</span>
-            ${escapeHtml(item.point)}
-          </div>
-        ` : ""}
-        ${miniTable}
-        ${item.note ? `<div class="note-text">${escapeHtml(item.note)}</div>` : ""}
-      `;
+      return `${p}${item.point ? `<div class="point-box"><span class="point-label">対応のポイント</span>${escapeHtml(item.point)}</div>` : ""}${miniTable}${item.note ? `<div class="note-text">${escapeHtml(item.note)}</div>` : ""}`;
     }
 
     function getOrderedItems() {
-      if (!shuffleMode || !shuffledOrder.length) {
-        return QA_DATA.slice();
-      }
-
+      if (!shuffleMode || !shuffledOrder.length) return QA_DATA.slice();
       const map = new Map(QA_DATA.map((x) => [x.no, x]));
-      return shuffledOrder
-        .map((no) => map.get(no))
-        .filter(Boolean);
+      return shuffledOrder.map((no) => map.get(no)).filter(Boolean);
     }
 
     function renderList(openNo = null, openCatIds = []) {
       const c = document.getElementById("listContainer");
       const l = document.getElementById("countLabel");
       const ordered = getOrderedItems();
-      const isShuffleFlat =
-        shuffleMode && !searchQuery && !aggregateKey;
-
+      const isShuffleFlat = shuffleMode && !searchQuery && !aggregateKey;
       const filtered = ordered.filter((x) => {
         if (!matchesQuery(x, searchQuery)) return false;
         if (aggregateKey) return matchesAggregateKey(x, aggregateKey);
         if (searchQuery || isShuffleFlat) return true;
         return x.tab === currentTab;
       });
-
-      const shuffleSuffix = shuffleNotice
-        ? `（${shuffleNotice}）`
-        : "";
+      const shuffleSuffix = shuffleNotice ? `（${shuffleNotice}）` : "";
       const modeLabel = shuffleAppendMode ? "追記" : "入替";
-
-      l.textContent = aggregateKey
-        ? `検索キー表示：${filtered.length}件`
-        : isShuffleFlat
-          ? `シャッフル進捗 ${usedShuffleNos.size} / ${QA_DATA.length}件（${modeLabel}・画面${filtered.length}件）${shuffleSuffix}`
-          : searchQuery
-            ? `検索結果：${filtered.length}件`
-            : `${filtered.length}件表示`;
-
-      if (!filtered.length) {
-        c.innerHTML =
-          `<div class="empty-msg">該当する項目がありません。</div>`;
-        return;
-      }
-
+      l.textContent = aggregateKey ? `検索キー表示：${filtered.length}件` : isShuffleFlat ? `シャッフル進捗 ${usedShuffleNos.size} / ${QA_DATA.length}件（${modeLabel}・画面${filtered.length}件）${shuffleSuffix}` : searchQuery ? `検索結果：${filtered.length}件` : `${filtered.length}件表示`;
+      if (!filtered.length) { c.innerHTML = `<div class="empty-msg">該当する項目がありません。</div>`; return; }
       if (isShuffleFlat) {
         c.innerHTML = filtered.map((item, idx) => {
           const isOpen = openNo === item.no;
-          const osOnly =
-            String(item.osOnly || "").trim().toLowerCase();
-
-          const badge = item.kind === "field"
-            ? `<span class="field-badge">相談会体験QA${
-                osOnly === "android"
-                  ? "・Androidのみ"
-                  : osOnly === "ios"
-                    ? "・iOSのみ"
-                    : ""
-              }</span>`
-            : "";
-
+          const osOnly = String(item.osOnly || "").trim().toLowerCase();
+          const badge = item.kind === "field" ? `<span class="field-badge">相談会体験QA${osOnly === "android" ? "・Androidのみ" : osOnly === "ios" ? "・iOSのみ" : ""}</span>` : "";
           const noLabel = `第${idx + 1}問 / No.${item.no}`;
-
-          return `
-            <details id="qa-${item.no}" class="qa-item"
-              ${isOpen ? "open" : ""}
-              ontoggle="handleExclusiveOpen(this)">
-              <summary class="qa-summary">
-                <span class="qa-q">
-                  ${badge}
-                  <span class="qa-no">${noLabel}</span>
-                  ${escapeHtml(item.q)}
-                </span>
-                <span class="chevron">▼</span>
-              </summary>
-              <div class="qa-body">${renderAnswerBody(item)}</div>
-            </details>
-          `;
+          return `<details id="qa-${item.no}" class="qa-item" ${isOpen ? "open" : ""} ontoggle="handleExclusiveOpen(this)"><summary class="qa-summary"><span class="qa-q">${badge}<span class="qa-no">${noLabel}</span>${escapeHtml(item.q)}</span><span class="chevron">▼</span></summary><div class="qa-body">${renderAnswerBody(item)}</div></details>`;
         }).join("");
         return;
-      }      const openSet = new Set(openCatIds);
-      if (searchQuery) {
-        CATEGORIES.forEach((cat) => openSet.add(cat.id));
       }
-
-      const groups = CATEGORIES
-        .map((cat) => ({
-          cat,
-          items: filtered.filter((x) => x.cat === cat.id)
-        }))
-        .filter((g) => g.items.length > 0);
-
+      const openSet = new Set(openCatIds);
+      if (searchQuery) CATEGORIES.forEach((cat) => openSet.add(cat.id));
+      const groups = CATEGORIES.map((cat) => ({ cat, items: filtered.filter((x) => x.cat === cat.id) })).filter((g) => g.items.length > 0);
       c.innerHTML = groups.map(({ cat, items }) => {
-        const isCatOpen =
-          openSet.has(cat.id) ||
-          items.some((x) => x.no === openNo);
-
+        const isCatOpen = openSet.has(cat.id) || items.some((x) => x.no === openNo);
         const cards = items.map((item) => {
           const isOpen = openNo === item.no;
-          const osOnly =
-            String(item.osOnly || "").trim().toLowerCase();
-
-          const badge = item.kind === "field"
-            ? `<span class="field-badge">相談会体験QA${
-                osOnly === "android"
-                  ? "・Androidのみ"
-                  : osOnly === "ios"
-                    ? "・iOSのみ"
-                    : ""
-              }</span>`
-            : "";
-
-          return `
-            <details id="qa-${item.no}" class="qa-item"
-              ${isOpen ? "open" : ""}
-              ontoggle="handleExclusiveOpen(this)">
-              <summary class="qa-summary">
-                <span class="qa-q">
-                  ${badge}
-                  <span class="qa-no">No.${item.no}</span>
-                  ${escapeHtml(item.q)}
-                </span>
-                <span class="chevron">▼</span>
-              </summary>
-              <div class="qa-body">${renderAnswerBody(item)}</div>
-            </details>
-          `;
+          const osOnly = String(item.osOnly || "").trim().toLowerCase();
+          const badge = item.kind === "field" ? `<span class="field-badge">相談会体験QA${osOnly === "android" ? "・Androidのみ" : osOnly === "ios" ? "・iOSのみ" : ""}</span>` : "";
+          return `<details id="qa-${item.no}" class="qa-item" ${isOpen ? "open" : ""} ontoggle="handleExclusiveOpen(this)"><summary class="qa-summary"><span class="qa-q">${badge}<span class="qa-no">No.${item.no}</span>${escapeHtml(item.q)}</span><span class="chevron">▼</span></summary><div class="qa-body">${renderAnswerBody(item)}</div></details>`;
         }).join("");
-
-        return `
-          <details id="cat-${cat.id}" class="cat-group"
-            ${isCatOpen ? "open" : ""}>
-            <summary class="cat-summary">
-              <span>${escapeHtml(cat.label)}（${items.length}件）</span>
-              <span class="chevron">▼</span>
-            </summary>
-            <div class="cat-body">${cards}</div>
-          </details>
-        `;
+        return `<details id="cat-${cat.id}" class="cat-group" ${isCatOpen ? "open" : ""}><summary class="cat-summary"><span>${escapeHtml(cat.label)}（${items.length}件）</span><span class="chevron">▼</span></summary><div class="cat-body">${cards}</div></details>`;
       }).join("");
     }
 
     function handleExclusiveOpen(d) {
-      if (d.open) {
-        document.querySelectorAll("details.qa-item").forEach((el) => {
-          if (el !== d) el.open = false;
-        });
-      }
+      if (d.open) document.querySelectorAll("details.qa-item").forEach((el) => { if (el !== d) el.open = false; });
     }
 
     function jumpToItem(no) {
       const t = QA_DATA.find((x) => x.no === no);
       if (!t) return;
-
       clearSearch();
-
       if (currentTab !== t.tab) {
         currentTab = t.tab;
-        document.querySelectorAll(".tab-btn").forEach((b) =>
-          b.classList.toggle("active", b.dataset.tab === currentTab)
-        );
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === currentTab));
       }
-
       renderList(no, [t.cat]);
-
       setTimeout(() => {
         const catEl = document.getElementById(`cat-${t.cat}`);
         if (catEl) catEl.open = true;
-
         const el = document.getElementById(`qa-${no}`);
-        if (el) {
-          el.open = true;
-          handleExclusiveOpen(el);
-          el.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        }
+        if (el) { el.open = true; handleExclusiveOpen(el); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
       }, 30);
     }
 
     function syncAdminBar() {
       const bar = document.getElementById("adminBar");
       const btn = document.getElementById("emergencyToggleBtn");
-
       if (!bar || !btn) return;
-
       bar.style.display = isAdminLoggedIn ? "block" : "none";
-      btn.textContent = emergencyStopped
-        ? "緊急表示停止を解除"
-        : "緊急表示停止（全停止）";
-      btn.className = emergencyStopped
-        ? "mini-btn emergency-on"
-        : "mini-btn danger";
+      btn.textContent = emergencyStopped ? "緊急表示停止を解除" : "緊急表示停止（全停止）";
+      btn.className = emergencyStopped ? "mini-btn emergency-on" : "mini-btn danger";
     }
 
     async function loadAdminList(token = adminToken) {
       const adminMsg = document.getElementById("adminMsg");
-
       try {
         const res = await fetch(ADMIN_API_URL, {
-          headers: adminHeaders(
-            token
-              ? {
-                  Authorization: `Bearer ${token}`,
-                  "X-Admin-Token": token
-                }
-              : {}
-          ),
+          headers: adminHeaders(token ? { Authorization: `Bearer ${token}`, "X-Admin-Token": token } : {}),
           cache: "no-store"
         });
-
         if (!res.ok) {
           adminToken = "";
           isAdminLoggedIn = false;
@@ -1060,35 +869,24 @@
           await loadFeedbackList();
           return false;
         }
-
         const data = await res.json();
-
         adminToken = token;
         isAdminLoggedIn = true;
         emergencyStopped = Boolean(data.emergency_stopped);
         feedbackItems = Array.isArray(data.items) ? data.items : [];
-
         saveAdminSession(token);
         syncAdminBar();
-
         if (adminMsg) {
           adminMsg.className = "fb-msg";
-          adminMsg.textContent = emergencyStopped
-            ? "現在：緊急表示停止中（一般には非表示）"
-            : "現在：通常表示中";
+          adminMsg.textContent = emergencyStopped ? "現在：緊急表示停止中（一般には非表示）" : "現在：通常表示中";
         }
-
         renderFeedbackList();
-
         if (pendingAdminReplyClearIds.size) {
-          pendingAdminReplyClearIds.forEach((id) =>
-            clearAdminReplyInput(id)
-          );
+          pendingAdminReplyClearIds.forEach((id) => clearAdminReplyInput(id));
           pendingAdminReplyClearIds.clear();
         }
-
         return true;
-      } catch (err) {
+      } catch {
         adminToken = "";
         isAdminLoggedIn = false;
         clearAdminSession();
@@ -1103,332 +901,152 @@
       isAdminLoggedIn = false;
       clearAdminSession();
       syncAdminBar();
-
       const msg = document.getElementById("fbMsg");
-      if (msg) {
-        msg.classList.remove("error");
-        msg.textContent = "管理モードを終了しました。";
-      }
-
+      if (msg) { msg.classList.remove("error"); msg.textContent = "管理モードを終了しました。"; }
       await loadFeedbackList();
     }
 
     async function toggleEmergencyStop() {
-      const adminMsg =
-        document.getElementById("adminMsg");
+      const adminMsg = document.getElementById("adminMsg");
       const nextStopped = !emergencyStopped;
-
       try {
         const res = await fetch(EMERGENCY_API_URL, {
           method: "POST",
-          headers: adminHeaders({
-            "Content-Type": "application/json"
-          }),
-          body: JSON.stringify({
-            stopped: nextStopped,
-            command: nextStopped
-              ? "emergency_stop"
-              : "emergency_resume"
-          })
+          headers: adminHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ stopped: nextStopped, command: nextStopped ? "emergency_stop" : "emergency_resume" })
         });
-
         if (!res.ok) {
           const t = await res.text().catch(() => "");
           adminMsg.className = "fb-msg error";
-          adminMsg.textContent =
-            `緊急表示停止の切替に失敗しました（HTTP ${res.status} ${t}）。`;
+          adminMsg.textContent = `緊急表示停止の切替に失敗しました（HTTP ${res.status} ${t}）。`;
           return;
         }
-
         await loadAdminList();
-      } catch (err) {
+      } catch {
         adminMsg.className = "fb-msg error";
-        adminMsg.textContent =
-          "緊急表示停止の通信に失敗しました。";
+        adminMsg.textContent = "緊急表示停止の通信に失敗しました。";
       }
     }
 
     function selectStatusFilter(s) {
       statusFilter = s;
-
-      document
-        .querySelectorAll(".filter-bar .pill-btn")
-        .forEach((b) =>
-          b.classList.toggle(
-            "active",
-            b.dataset.status === s
-          )
-        );
-
+      document.querySelectorAll(".filter-bar .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.status === s));
       renderFeedbackList();
     }
 
     function renderFeedbackList() {
       syncUnrepliedBadge();
-
       const listEl = document.getElementById("fbList");
-
       if (!isAdminLoggedIn && emergencyStopped) {
-        listEl.innerHTML =
-          `<div class="note-text">現在、緊急表示停止中のため投稿一覧を非表示にしています。</div>`;
+        listEl.innerHTML = `<div class="note-text">現在、緊急表示停止中のため投稿一覧を非表示にしています。</div>`;
         return;
       }
-
       const filtered = feedbackItems.filter((it) => {
-        if (
-          !isAdminLoggedIn &&
-          Number(it.is_hidden || 0) === 1
-        ) {
-          return false;
-        }
-
-        if (
-          statusFilter !== "ALL" &&
-          (it.status || "保留") !== statusFilter
-        ) {
-          return false;
-        }
-
+        if (!isAdminLoggedIn && Number(it.is_hidden || 0) === 1) return false;
+        if (statusFilter !== "ALL" && (it.status || "保留") !== statusFilter) return false;
         return true;
       });
-
-      if (!filtered.length) {
-        listEl.innerHTML =
-          `<div class="note-text">該当する投稿はありません。</div>`;
-        return;
-      }
-
+      if (!filtered.length) { listEl.innerHTML = `<div class="note-text">該当する投稿はありません。</div>`; return; }
       listEl.innerHTML = filtered.map((it) => {
-        const isHidden =
-          Number(it.is_hidden || 0) === 1;
+        const isHidden = Number(it.is_hidden || 0) === 1;
         const status = it.status || "保留";
-
-        const replyHtml = it.admin_reply
-          ? `
-            <div class="reply-box">
-              <strong>対応コメント:</strong>
-              ${escapeHtml(it.admin_reply)}
-            </div>
-          `
-          : "";
-
-        const adminHtml = isAdminLoggedIn
-          ? `
-            <div class="admin-controls">
-              <select id="st-${it.id}" aria-label="対応ステータス">
-                <option value="保留"
-                  ${status === "保留" ? "selected" : ""}>保留</option>
-                <option value="否"
-                  ${status === "否" ? "selected" : ""}>否</option>
-                <option value="採用"
-                  ${status === "採用" ? "selected" : ""}>採用</option>
-                <option value="完了"
-                  ${status === "完了" ? "selected" : ""}>完了</option>
-              </select>
-
-              <button type="button"
-                class="mini-btn ${isHidden ? "" : "danger"}"
-                onclick="toggleHidden(${it.id}, ${isHidden ? 0 : 1})">
-                ${isHidden ? "再表示する" : "非表示にする"}
-              </button>
-
-              <span aria-hidden="true"
-                style="display:inline-block;width:66px;height:28px;"></span>
-
-              <button type="button"
-                class="mini-btn danger"
-                onclick="deleteFeedback(${it.id})">
-                削除
-              </button>
-            </div>
-
-            <div class="fb-row">
-              <div class="field-box">
-                <textarea id="rp-${it.id}" rows="2"
-                  maxlength="2000"
-                  placeholder="例: 確認しました。次回改定で反映します。"></textarea>
-                <span class="inside-hint">最大2000文字</span>
-              </div>
-
-              <button type="button"
-                class="mini-btn"
-                style="margin-top:4px;"
-                onclick="saveAdminRow(${it.id})">
-                返信を保存
-              </button>
-            </div>
-          `
-          : "";
-
-        return `
-          <div class="fb-item ${isHidden ? "hidden-row" : ""}">
-            <div class="fb-meta">
-              <span class="status-badge">
-                ${escapeHtml(status)}
-              </span>
-              <span>[${escapeHtml(it.category || "")}]</span>
-              ${
-                it.target_no
-                  ? `<span>No.${escapeHtml(it.target_no)}</span>`
-                  : ""
-              }
-              ${isHidden ? `<span>【非表示】</span>` : ""}
-              <span>${escapeHtml(formatUtcSeconds(it.created_at || ""))}</span>
-            </div>
-
-            <div>${escapeHtml(it.body || "")}</div>
-            ${replyHtml}
-            ${adminHtml}
+        const replyHtml = it.admin_reply ? `<div class="reply-box"><strong>対応コメント:</strong> ${escapeHtml(it.admin_reply)}</div>` : "";
+        const adminHtml = isAdminLoggedIn ? `
+          <div class="admin-controls">
+            <select id="st-${it.id}" aria-label="対応ステータス">
+              <option value="保留" ${status === "保留" ? "selected" : ""}>保留</option>
+              <option value="否" ${status === "否" ? "selected" : ""}>否</option>
+              <option value="採用" ${status === "採用" ? "selected" : ""}>採用</option>
+              <option value="完了" ${status === "完了" ? "selected" : ""}>完了</option>
+            </select>
+            <button type="button" class="mini-btn ${isHidden ? "" : "danger"}" onclick="toggleHidden(${it.id}, ${isHidden ? 0 : 1})">${isHidden ? "再表示する" : "非表示にする"}</button>
+            <span aria-hidden="true" style="display:inline-block;width:66px;height:28px;"></span>
+            <button type="button" class="mini-btn danger" onclick="deleteFeedback(${it.id})">削除</button>
           </div>
-        `;
+          <div class="fb-row">
+            <div class="field-box">
+              <textarea id="rp-${it.id}" rows="2" maxlength="2000" placeholder="例: 確認しました。次回改定で反映します。"></textarea>
+              <span class="inside-hint">最大2000文字</span>
+            </div>
+            <button type="button" class="mini-btn" style="margin-top:4px;" onclick="saveAdminRow(${it.id})">返信を保存</button>
+          </div>` : "";
+        return `<div class="fb-item ${isHidden ? "hidden-row" : ""}"><div class="fb-meta"><span class="status-badge">${escapeHtml(status)}</span><span>[${escapeHtml(it.category || "")}]</span>${it.target_no ? `<span>No.${escapeHtml(it.target_no)}</span>` : ""}${isHidden ? `<span>【非表示】</span>` : ""}<span>${escapeHtml(formatUtcSeconds(it.created_at || ""))}</span></div><div>${escapeHtml(it.body || "")}</div>${replyHtml}${adminHtml}</div>`;
       }).join("");
     }
 
-    async function patchFeedback(
-      id,
-      payload,
-      clearReplyOnSuccess = false
-    ) {
-      const adminMsg =
-        document.getElementById("adminMsg");
-
+    async function patchFeedback(id, payload, clearReplyOnSuccess = false) {
+      const adminMsg = document.getElementById("adminMsg");
       try {
-        const res = await fetch(
-          `${FEEDBACK_API_URL}/${id}`,
-          {
-            method: "PATCH",
-            headers: adminHeaders({
-              "Content-Type": "application/json"
-            }),
-            body: JSON.stringify(payload)
-          }
-        );
-
+        const res = await fetch(`${FEEDBACK_API_URL}/${id}`, {
+          method: "PATCH",
+          headers: adminHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify(payload)
+        });
         if (!res.ok) {
           const t = await res.text().catch(() => "");
           adminMsg.className = "fb-msg error";
-          adminMsg.textContent =
-            `更新に失敗しました（HTTP ${res.status} ${t}）。`;
+          adminMsg.textContent = `更新に失敗しました（HTTP ${res.status} ${t}）。`;
           return false;
         }
-
-        if (clearReplyOnSuccess) {
-          pendingAdminReplyClearIds.add(id);
-          clearAdminReplyInput(id);
-        }
-
+        if (clearReplyOnSuccess) { pendingAdminReplyClearIds.add(id); clearAdminReplyInput(id); }
         const ok = await loadAdminList();
         if (!ok) return false;
-
         adminMsg.className = "fb-msg";
         adminMsg.textContent = "保存しました。";
         return true;
-      } catch (err) {
+      } catch {
         adminMsg.className = "fb-msg error";
-        adminMsg.textContent =
-          "更新の通信に失敗しました。";
+        adminMsg.textContent = "更新の通信に失敗しました。";
         return false;
       }
     }
 
     async function deleteFeedback(id) {
-      if (!window.confirm(
-        `ID:${id} の投稿をDBから完全に削除しますか？`
-      )) {
-        return;
-      }
-
-      const adminMsg =
-        document.getElementById("adminMsg");
-
+      if (!window.confirm(`ID:${id} の投稿をDBから完全に削除しますか？`)) return;
+      const adminMsg = document.getElementById("adminMsg");
       try {
-        const res = await fetch(
-          `${FEEDBACK_API_URL}/${id}`,
-          {
-            method: "DELETE",
-            headers: adminHeaders()
-          }
-        );
-
+        const res = await fetch(`${FEEDBACK_API_URL}/${id}`, { method: "DELETE", headers: adminHeaders() });
         if (!res.ok) {
           const t = await res.text().catch(() => "");
           adminMsg.className = "fb-msg error";
-          adminMsg.textContent =
-            `削除に失敗しました（HTTP ${res.status} ${t}）。`;
+          adminMsg.textContent = `削除に失敗しました（HTTP ${res.status} ${t}）。`;
           return;
         }
-
         clearAdminReplyDraftCache(id);
-
         const ok = await loadAdminList();
         if (!ok) return;
-
         adminMsg.className = "fb-msg";
         adminMsg.textContent = "削除しました。";
-      } catch (err) {
+      } catch {
         adminMsg.className = "fb-msg error";
-        adminMsg.textContent =
-          "削除の通信に失敗しました。";
+        adminMsg.textContent = "削除の通信に失敗しました。";
       }
     }
 
-    async function toggleHidden(id, nextHidden) {
-      await patchFeedback(
-        id,
-        { is_hidden: nextHidden },
-        false
-      );
-    }
-
-    async function saveAdminRow(id) {
-      await patchFeedback(
-        id,
-        {
-          status: document.getElementById(`st-${id}`)?.value,
-          admin_reply:
-            document.getElementById(`rp-${id}`)?.value ?? ""
-        },
-        true
-      );
-    }
+    async function toggleHidden(id, nextHidden) { await patchFeedback(id, { is_hidden: nextHidden }, false); }
+    async function saveAdminRow(id) { await patchFeedback(id, { status: document.getElementById(`st-${id}`)?.value, admin_reply: document.getElementById(`rp-${id}`)?.value ?? "" }, true); }
 
     async function loadFeedbackList() {
       const listEl = document.getElementById("fbList");
-
       try {
-        const res = await fetch(FEEDBACK_API_URL, {
-          cache: "no-store"
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
+        const res = await fetch(FEEDBACK_API_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
-        emergencyStopped =
-          Boolean(data.emergency_stopped);
-        feedbackItems =
-          Array.isArray(data.items) ? data.items : [];
-
+        emergencyStopped = Boolean(data.emergency_stopped);
+        feedbackItems = Array.isArray(data.items) ? data.items : [];
         syncAdminBar();
         renderFeedbackList();
         return true;
       } catch (err) {
-        listEl.innerHTML =
-          `<div class="note-text">投稿一覧の取得に失敗しました（${escapeHtml(err.message)}）。</div>`;
+        listEl.innerHTML = `<div class="note-text">投稿一覧の取得に失敗しました（${escapeHtml(err.message)}）。</div>`;
         return false;
       }
     }
 
     function initFeedbackForm() {
-      const form =
-        document.getElementById("feedbackForm");
-      const btn =
-        document.getElementById("fbSubmitBtn");
-      const msg =
-        document.getElementById("fbMsg");
-
+      const form = document.getElementById("feedbackForm");
+      const btn = document.getElementById("fbSubmitBtn");
+      const msg = document.getElementById("fbMsg");
       if (!form) return;
 
       form.addEventListener("submit", async (e) => {
@@ -1436,29 +1054,8 @@
         msg.classList.remove("error");
 
         const fd = new FormData(form);
-        const targetNo =
-          String(fd.get("target_no") || "").trim();
-        const bodyText =
-          String(fd.get("body") || "").trim();
-
-        const elevateSecret = extractElevateSecret(bodyText);
-        if (elevateSecret !== null) {
-          msg.textContent = "認証を確認中...";
-          btn.disabled = true;
-          try {
-            const ok = await loadAdminList(elevateSecret);
-            clearUserCommentInput();
-            if (ok) {
-              msg.textContent = "送信しました。";
-            } else {
-              msg.classList.add("error");
-              msg.textContent = "送信に失敗しました。";
-            }
-          } finally {
-            btn.disabled = false;
-          }
-          return;
-        }
+        const targetNo = String(fd.get("target_no") || "").trim();
+        const bodyText = String(fd.get("body") || "").trim();
 
         msg.textContent = "送信中...";
         btn.disabled = true;
@@ -1466,80 +1063,57 @@
         try {
           const res = await fetch(FEEDBACK_API_URL, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               target_no: targetNo || null,
-              category:
-                String(fd.get("category") || "").trim(),
+              category: String(fd.get("category") || "").trim(),
               body: bodyText
             })
           });
 
-          const data =
-            await res.json().catch(() => ({}));
+          const data = await res.json().catch(() => ({}));
 
           if (res.status === 429) {
             msg.classList.add("error");
-            msg.textContent =
-              "連続投稿の制限中です。しばらく待ってから再試行してください。";
+            msg.textContent = "連続投稿の制限中です。しばらく待ってから再試行してください。";
             return;
           }
 
           if (!res.ok) {
             msg.classList.add("error");
-            msg.textContent =
-              `送信に失敗しました（${
-                data.error ||
-                data.message ||
-                res.status
-              }）。`;
+            msg.textContent = `送信に失敗しました（${data.error || data.message || res.status}）。`;
             return;
           }
 
           clearUserCommentInput();
-
-          if (isAdminLoggedIn) {
-            await loadAdminList();
-          } else {
-            await loadFeedbackList();
-          }
-
+          if (isAdminLoggedIn) await loadAdminList();
+          else await loadFeedbackList();
           msg.textContent = "送信しました。";
         } catch (err) {
           msg.classList.add("error");
-          msg.textContent =
-            `通信エラーが発生しました（${err.message}）。`;
+          msg.textContent = `通信エラーが発生しました（${err.message}）。`;
         } finally {
           btn.disabled = false;
         }
       });
     }
 
-    document.addEventListener(
-      "DOMContentLoaded",
-      async () => {
-        syncTotalQaCount();
-        syncDrillButton();
-        renderList();
-        syncBodyCount();
-        initFeedbackForm();
+    document.addEventListener("DOMContentLoaded", async () => {
+      syncTotalQaCount();
+      syncDrillButton();
+      renderList();
+      syncBodyCount();
+      initFeedbackForm();
+      initAdminSecretTrigger();
 
-        const savedToken = loadAdminSession();
-
-        if (savedToken) {
-          const ok =
-            await loadAdminList(savedToken);
-
-          if (!ok) {
-            await loadFeedbackList();
-          }
-        } else {
-          await loadFeedbackList();
-        }
+      const savedToken = loadAdminSession();
+      if (savedToken) {
+        const ok = await loadAdminList(savedToken);
+        if (!ok) await loadFeedbackList();
+      } else {
+        await loadFeedbackList();
       }
-    );
+    });
   </script>
 </body>
 </html>
