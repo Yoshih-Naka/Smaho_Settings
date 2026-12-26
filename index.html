@@ -1,4 +1,3 @@
-<!-- 2026 Ver.7.7 | スマホ設定・行き先ナビ（更新日付は手入力・正常終了時のみコメント入力クリア・Ver3回タップ/長押し認証） -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -423,6 +422,24 @@
     const revealedSet = new Set();
     let statusFilter = "ALL", adminToken = "", isAdminLoggedIn = false, emergencyStopped = false, feedbackItems = [];
     const pendingAdminReplyClearIds = new Set();
+
+    function formatResetTimeDisplay(data) {
+      const utcIso = data?.reset_at_utc || data?.day_reset_at_utc || "";
+      if (!utcIso) return "";
+      const d = new Date(utcIso);
+      if (Number.isNaN(d.getTime())) return `リセット時刻(UTC): ${utcIso}`;
+      const jst = d.toLocaleString("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      const utcStr = d.toISOString().replace("T", " ").replace(/\.\d{3}Z$/, " UTC");
+      return `リセット目安: ${jst} JST（${utcStr}）`;
+    }
 
     function clearUserDraftCache() {
       try {
@@ -1075,7 +1092,10 @@
 
           if (res.status === 429) {
             msg.classList.add("error");
-            msg.textContent = "連続投稿の制限中です。しばらく待ってから再試行してください。";
+            const resetInfo = formatResetTimeDisplay(data);
+            const scopeLabel = data?.scope === "day" ? "1日上限（30件）" : "短時間制限（60秒5回）";
+            const baseMsg = data?.message || `${scopeLabel}に達しました。しばらく待ってから再試行してください。`;
+            msg.textContent = resetInfo ? `${baseMsg}（${resetInfo}）` : baseMsg;
             return;
           }
 
